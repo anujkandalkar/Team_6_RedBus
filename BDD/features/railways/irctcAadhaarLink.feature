@@ -6,20 +6,22 @@ Feature: IRCTC Aadhaar Linking Guide and Outbound Booking
   @Positive @IrctcAadhaar
   Scenario: Watch the Aadhaar linking guide video and check the WhatsApp share option
     Given the user navigates to the redBus Railways page
-    When the user opens the IRCTC Aadhaar link guide and verifies heading "Steps to link your IRCTC id with Aadhaar"
+    When the user opens the IRCTC Aadhaar link guide and verifies the heading from Excel
     Then the embedded YouTube video iframe should be visible
-    When the user plays the embedded video for 3 seconds and pauses it
+    When the user plays the embedded video for the configured duration and pauses it
     Then the user opens the video Share modal and verifies the WhatsApp share option is visible
 
   @DataDriven @IrctcAadhaar
-  Scenario Outline: Validate IRCTC ticket search behavior after outbound handoff
+  Scenario Outline: Validate IRCTC ticket search behavior for "<testCase>"
     Given the user is on the redRail IRCTC Aadhaar Link guide page
     When the user clicks Continue to link Aadhar and selects English on IRCTC
-    And the user submits the IRCTC BOOK TICKET form from "<from>" to "<to>" on "<date>" with flexibleWithDate "<flexibleWithDate>"
-    Then the IRCTC search outcome should match "<expectedResult>" for "<caseName>" and date "<date>"
+    And the user submits the IRCTC BOOK TICKET form using Excel row "<testCase>"
+    Then the IRCTC search outcome should match the expected result for Excel row "<testCase>"
 
     Examples:
-      | caseName             | from | to   | date       | flexibleWithDate | expectedResult                           |
-      | Wrong past date      | PUNE | MMCT | 01/01/2020 | true             | Show date error message                  |
-      | Exact date search    | PUNE | MMCT | 15/12/2026 | false            | Search runs only for exact date 15/12/2026 |
-      | Valid flexible search| PUNE | MMCT | 15/12/2026 | true             | Train list results page opens properly   |
+      | testCase                   |
+      | TC_02_1_Wrong_Date         |
+      | TC_02_2_Empty_Checkbox     |
+      | TC_02_3_All_Correct_Data   |
+      | TC_02_4_Chennai_To_Bengaluru |
+      | TC_02_5_Delhi_To_Pune      |

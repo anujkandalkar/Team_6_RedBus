@@ -1,5 +1,19 @@
+const path = require('path');
 const { Given, When, Then } = require('@cucumber/cucumber');
 const { IrctcAadhaarLinkActions } = require('../../../tests/PageAction/railways/IrctcAadhaarLinkActions');
+const { readExcelSheet } = require('../../../tests/BaseClass/excelReader');
+
+const excelPath = path.resolve(__dirname, '../../../test-data/railways/irctcAadhaarData.xlsx');
+const [guideConfig] = readExcelSheet(excelPath, 'GuideConfig');
+const outboundMatrix = readExcelSheet(excelPath, 'OutboundMatrix');
+
+function getOutboundRow(testCase) {
+  const row = outboundMatrix.find((item) => item.testCase === testCase);
+  if (!row) {
+    throw new Error(`Test case "${testCase}" not found in OutboundMatrix sheet of ${excelPath}`);
+  }
+  return row;
+}
 
 Given('the user is on the redRail IRCTC Aadhaar Link guide page', async function () {
   this.aadhaarActions = new IrctcAadhaarLinkActions(this.page);
@@ -10,49 +24,30 @@ When('the user clicks Continue to link Aadhar and selects English on IRCTC', asy
   await this.aadhaarActions.handoffToIrctcAndSelectEnglish();
 });
 
-When(
-  'the user submits the IRCTC BOOK TICKET form from {string} to {string} on {string} with flexibleWithDate {string}',
-  async function (from, to, date, flexibleWithDate) {
-    const stationMap = {
-      PUNE: 'PUNE JN',
-      MMCT: 'MUMBAI CENTRAL',
-    };
-    await this.aadhaarActions.fillAndSubmitIrctcBookTicket({
-      from,
-      fromStation: stationMap[from] || from,
-      to,
-      toStation: stationMap[to] || to,
-      date,
-      flexibleWithDate: flexibleWithDate === 'true',
-    });
-  }
-);
+When('the user submits the IRCTC BOOK TICKET form using Excel row {string}', async function (testCase) {
+  const row = getOutboundRow(testCase);
+  await this.aadhaarActions.fillAndSubmitIrctcBookTicket(row);
+});
 
 Then(
-  'the IRCTC search outcome should match {string} for {string} and date {string}',
-  async function (expectedResult, testCase, date) {
-    await this.aadhaarActions.verifyIrctcSearchOutcome({
-      testCase,
-      date,
-      expectedResult,
-    });
+  'the IRCTC search outcome should match the expected result for Excel row {string}',
+  async function (testCase) {
+    const row = getOutboundRow(testCase);
+    await this.aadhaarActions.verifyIrctcSearchOutcome(row);
   }
 );
 
-When(
-  'the user opens the IRCTC Aadhaar link guide and verifies heading {string}',
-  async function (expectedHeading) {
-    this.aadhaarActions = new IrctcAadhaarLinkActions(this.page);
-    await this.aadhaarActions.openAadhaarLinkGuide(expectedHeading);
-  }
-);
+When('the user opens the IRCTC Aadhaar link guide and verifies the heading from Excel', async function () {
+  this.aadhaarActions = new IrctcAadhaarLinkActions(this.page);
+  await this.aadhaarActions.openAadhaarLinkGuide(guideConfig.expectedHeading);
+});
 
 Then('the embedded YouTube video iframe should be visible', async function () {
   await this.aadhaarActions.verifyYouTubeIframeVisible();
 });
 
-When('the user plays the embedded video for {int} seconds and pauses it', async function (seconds) {
-  await this.aadhaarActions.playAndPauseEmbeddedVideo(seconds * 1000);
+When('the user plays the embedded video for the configured duration and pauses it', async function () {
+  await this.aadhaarActions.playAndPauseEmbeddedVideo(Number(guideConfig.playDurationMs));
 });
 
 Then(

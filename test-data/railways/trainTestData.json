@@ -1,0 +1,21 @@
+{
+  "positiveTrain": {
+    "trainNo": "12124"
+  },
+  "negativeTrain": {
+    "trainNo": "00000",
+    "unexpectedResultText": "Deccan Queen"
+  },
+  "liveTrainSamples": [
+    {
+      "trainNo": "12124"
+    },
+    {
+      "trainNo": "11008"
+    }
+  ],
+  "staticContent": {
+    "infoText": "Live Train Running Status",
+    "faqHeading": "How can I check the live train status on redRail?"
+  }
+}
