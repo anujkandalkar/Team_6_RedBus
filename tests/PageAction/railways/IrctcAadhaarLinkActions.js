@@ -48,6 +48,9 @@ class IrctcAadhaarLinkActions {
     await expect(this.aadhaarPage.ytPlayBtn).toBeVisible({ timeout: 15000 });
     await this.aadhaarPage.ytPlayBtn.click();
 
+    await expect
+      .poll(() => this.aadhaarPage.ytVideo.evaluate((v) => v.currentTime), { timeout: 15000 })
+      .toBeGreaterThan(0);
     await this.aadhaarPage.page.waitForTimeout(durationMs);
 
     const videoState = await this.aadhaarPage.ytVideo.evaluate((v) => ({

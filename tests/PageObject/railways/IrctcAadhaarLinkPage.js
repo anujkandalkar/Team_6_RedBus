@@ -31,7 +31,9 @@ class IrctcAadhaarLinkPage extends BasePage {
     this.ytShareBtn = this.youtubeFrame
       .locator('button.ytp-share-button, button[aria-label="Share"]')
       .first();
-    this.ytShareDialog = this.youtubeFrame.locator('.ytp-share-panel, [role="dialog"]').first();
+    this.ytShareDialog = this.youtubeFrame
+      .locator('.ytp-share-panel, [role="dialog"][aria-label="Share"] a.share-target-link')
+      .first();
     this.ytWhatsAppOption = this.youtubeFrame
       .locator(
         '.ytp-share-panel-service-button, a[aria-label*="WhatsApp"], a[href*="whatsapp"], a[href*="wa.me"]'
