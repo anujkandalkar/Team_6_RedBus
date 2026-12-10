@@ -79,6 +79,132 @@ class IrctcAadhaarLinkActions {
     await expect(this.aadhaarPage.ytShareDialog).toBeVisible({ timeout: 10000 });
     await expect(this.aadhaarPage.ytWhatsAppOption).toBeVisible({ timeout: 10000 });
   }
+
+  /**
+   * Navigates directly to the redRail IRCTC Aadhaar Link guide page.
+   */
+  async navigateToAadhaarGuide() {
+    await this.aadhaarPage.navigate('https://www.redbus.in/railways/irctc-adhaar-link');
+  }
+
+  /**
+   * Clicks "Continue to link Aadhar", switches to the opened IRCTC tab,
+   * dismisses the language popup by clicking "English", and registers a login-modal handler.
+   * @returns {Promise<import('@playwright/test').Page>}
+   */
+  async handoffToIrctcAndSelectEnglish() {
+    const context = this.aadhaarPage.page.context();
+    await this.aadhaarPage.waitForVisible(this.aadhaarPage.continueToAadharLink);
+    await this.aadhaarPage.continueToAadharLink.scrollIntoViewIfNeeded();
+
+    const [newPage] = await Promise.all([
+      context.waitForEvent('page', { timeout: 15000 }).catch(() => null),
+      this.aadhaarPage.clickLocator(this.aadhaarPage.continueToAadharLink),
+    ]);
+
+    this.irctcPage = newPage || this.aadhaarPage.page;
+    await this.irctcPage.waitForLoadState('domcontentloaded', { timeout: 30000 });
+
+    const irctc = this.aadhaarPage.getIrctcLocators(this.irctcPage);
+    await expect(irctc.englishBtn).toBeVisible({ timeout: 15000 });
+    await irctc.englishBtn.click();
+
+    await this.irctcPage.addLocatorHandler(irctc.loginMask, async () => {
+      if (await irctc.loginCloseBtn.isVisible().catch(() => false)) {
+        await irctc.loginCloseBtn.click();
+      } else {
+        await this.irctcPage.keyboard.press('Escape');
+      }
+    });
+
+    return this.irctcPage;
+  }
+
+  /**
+   * Types into an IRCTC PrimeNG autocomplete input and selects the matching station option.
+   * Retries if an asynchronous popup interrupts typing.
+   * @param {import('@playwright/test').Locator} input
+   * @param {string} query
+   * @param {string} stationText
+   */
+  async selectIrctcStation(input, query, stationText) {
+    const irctc = this.aadhaarPage.getIrctcLocators(this.irctcPage);
+    const opt = irctc.stationOption(stationText);
+
+    for (let attempt = 0; attempt < 4; attempt++) {
+      await input.click();
+      await input.fill('');
+      await input.pressSequentially(query, { delay: 60 });
+      const val = (await input.inputValue()).trim().toUpperCase();
+      if (!val.includes(query.toUpperCase())) {
+        continue;
+      }
+      try {
+        await opt.waitFor({ state: 'visible', timeout: 5000 });
+        await opt.click();
+        return;
+      } catch {
+        // Retry if login modal interrupted autocomplete
+      }
+    }
+
+    await opt.waitFor({ state: 'visible', timeout: 10000 });
+    await opt.click();
+  }
+
+  /**
+   * Fills the IRCTC BOOK TICKET form for a data-driven test case and clicks Search Trains.
+   * @param {{ from: string, fromStation?: string, to: string, toStation?: string, date: string, flexibleWithDate: boolean }} row
+   */
+  async fillAndSubmitIrctcBookTicket(row) {
+    const irctc = this.aadhaarPage.getIrctcLocators(this.irctcPage);
+
+    await this.selectIrctcStation(irctc.fromInput, row.from, row.fromStation || row.from);
+    await this.selectIrctcStation(irctc.toInput, row.to, row.toStation || row.to);
+
+    await irctc.dateInput.click();
+    await irctc.dateInput.fill(row.date);
+    await irctc.dateInput.press('Tab');
+    if (await irctc.datePickerPopup.isVisible().catch(() => false)) {
+      await irctc.dateInput.press('Escape');
+      await irctc.datePickerPopup.waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
+    }
+    this.lastEnteredDateValue = await irctc.dateInput.inputValue().catch(() => '');
+
+    const isChecked = await irctc.flexibleCheckboxInput.isChecked().catch(() => false);
+    if (Boolean(row.flexibleWithDate) !== isChecked) {
+      await irctc.flexibleLabel.click();
+    }
+
+    await irctc.searchTrainsBtn.click();
+    await this.irctcPage.waitForTimeout(3000);
+  }
+
+  /**
+   * Verifies the expected outcome for the given data-driven test case.
+   * @param {{ testCase: string, date: string, flexibleWithDate: boolean, expectedResult: string }} row
+   */
+  async verifyIrctcSearchOutcome(row) {
+    const irctc = this.aadhaarPage.getIrctcLocators(this.irctcPage);
+
+    if (row.expectedResult.toLowerCase().includes('error')) {
+      const errCount = await irctc.dateErrorMsg.count();
+      const rejectedPastDate = (this.lastEnteredDateValue || '') !== row.date;
+      expect(
+        errCount > 0 || rejectedPastDate,
+        `${row.testCase}: Expected date error or past-date rejection for "${row.date}" (actual input: "${this.lastEnteredDateValue}")`
+      ).toBe(true);
+      return;
+    }
+
+    await expect(
+      this.irctcPage,
+      `${row.testCase}: Expected navigation to train-list results page`
+    ).toHaveURL(/train-list/, { timeout: 15000 });
+
+    const trainCount = await irctc.trainResultCards.count();
+    expect(trainCount, `${row.testCase}: Expected train result cards`).toBeGreaterThan(0);
+  }
 }
 
 module.exports = { IrctcAadhaarLinkActions };

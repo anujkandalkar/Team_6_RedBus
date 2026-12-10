@@ -1,5 +1,43 @@
-const { When, Then } = require('@cucumber/cucumber');
+const { Given, When, Then } = require('@cucumber/cucumber');
 const { IrctcAadhaarLinkActions } = require('../../../tests/PageAction/railways/IrctcAadhaarLinkActions');
+
+Given('the user is on the redRail IRCTC Aadhaar Link guide page', async function () {
+  this.aadhaarActions = new IrctcAadhaarLinkActions(this.page);
+  await this.aadhaarActions.navigateToAadhaarGuide();
+});
+
+When('the user clicks Continue to link Aadhar and selects English on IRCTC', async function () {
+  await this.aadhaarActions.handoffToIrctcAndSelectEnglish();
+});
+
+When(
+  'the user submits the IRCTC BOOK TICKET form from {string} to {string} on {string} with flexibleWithDate {string}',
+  async function (from, to, date, flexibleWithDate) {
+    const stationMap = {
+      PUNE: 'PUNE JN',
+      MMCT: 'MUMBAI CENTRAL',
+    };
+    await this.aadhaarActions.fillAndSubmitIrctcBookTicket({
+      from,
+      fromStation: stationMap[from] || from,
+      to,
+      toStation: stationMap[to] || to,
+      date,
+      flexibleWithDate: flexibleWithDate === 'true',
+    });
+  }
+);
+
+Then(
+  'the IRCTC search outcome should match {string} for {string} and date {string}',
+  async function (expectedResult, testCase, date) {
+    await this.aadhaarActions.verifyIrctcSearchOutcome({
+      testCase,
+      date,
+      expectedResult,
+    });
+  }
+);
 
 When(
   'the user opens the IRCTC Aadhaar link guide and verifies heading {string}',

@@ -39,6 +39,54 @@ class IrctcAadhaarLinkPage extends BasePage {
         '.ytp-share-panel-service-button, a[aria-label*="WhatsApp"], a[href*="whatsapp"], a[href*="wa.me"]'
       )
       .first();
+
+    // Outbound handoff link on https://www.redbus.in/railways/irctc-adhaar-link
+    this.continueToAadharLink = page
+      .locator("//a[contains(normalize-space(),'Continue to link Aadhar')]")
+      .first();
+  }
+
+  /**
+   * Returns IRCTC page locators bound to the given IRCTC tab/page instance.
+   * Includes fallback attributes (@id or @formcontrolname) to match live IRCTC DOM.
+   * @param {import('@playwright/test').Page} irctcPage
+   */
+  getIrctcLocators(irctcPage) {
+    return {
+      englishBtn: irctcPage.locator("//button[text()='English']").first(),
+      loginMask: irctcPage.locator('#login_header_disable .ui-dialog-mask'),
+      loginCloseBtn: irctcPage
+        .locator(
+          '#login_header_disable a.loginCloseBtn, #login_header_disable .ui-dialog-titlebar-close, #login_header_disable i.fa-window-close'
+        )
+        .first(),
+      fromInput: irctcPage
+        .locator("//p-autocomplete[@id='origin' or @formcontrolname='origin']//input")
+        .first(),
+      toInput: irctcPage
+        .locator("//p-autocomplete[@id='destination' or @formcontrolname='destination']//input")
+        .first(),
+      stationOption: (stationText) =>
+        irctcPage.locator(`//li[@role='option' and contains(.,'${stationText}')]`).first(),
+      dateInput: irctcPage
+        .locator("//p-calendar[@id='jDate' or @formcontrolname='journeyDate']//input")
+        .first(),
+      datePickerPopup: irctcPage.locator('.ui-datepicker').first(),
+      flexibleLabel: irctcPage.locator("//label[contains(text(),'Flexible With Date')]").first(),
+      flexibleCheckboxInput: irctcPage
+        .locator("//label[contains(text(),'Flexible With Date')]/preceding::input[@type='checkbox'][1]")
+        .first(),
+      quotaDropdown: irctcPage.locator("//p-dropdown[@id='journeyQuota']").first(),
+      quotaOption: (quota) =>
+        irctcPage.locator(`//li[@role='option' and contains(normalize-space(),'${quota}')]`).first(),
+      searchTrainsBtn: irctcPage.locator("//button[contains(text(),'Search Trains')]").first(),
+      dateErrorMsg: irctcPage.locator(
+        "//div[contains(@class,'ui-toast-message') or contains(@class,'p-toast-message') or contains(@class,'ng-invalid')] | //p-calendar[contains(@class,'ng-invalid')]"
+      ),
+      trainResultCards: irctcPage.locator(
+        "//div[contains(@class,'train-heading')] | //app-train-avl-enq"
+      ),
+    };
   }
 }
 
