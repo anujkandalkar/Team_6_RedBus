@@ -106,23 +106,42 @@ class IrctcAadhaarLinkActions {
     await this.irctcPage.waitForLoadState('domcontentloaded', { timeout: 30000 });
 
     const irctc = this.aadhaarPage.getIrctcLocators(this.irctcPage);
-    await expect(irctc.englishBtn).toBeVisible({ timeout: 15000 });
-    await irctc.englishBtn.click();
+    if (await irctc.englishBtn.waitFor({ state: 'visible', timeout: 12000 }).then(() => true).catch(() => false)) {
+      await irctc.englishBtn.click();
+      await irctc.loginMask.waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
+    }
+    await expect(irctc.fromInput).toBeVisible({ timeout: 15000 });
 
     await this.irctcPage.addLocatorHandler(irctc.loginMask, async () => {
-      if (await irctc.loginCloseBtn.isVisible().catch(() => false)) {
-        await irctc.loginCloseBtn.click();
-      } else {
-        await this.irctcPage.keyboard.press('Escape');
-      }
+      await this.dismissLoginPopupIfVisible();
     });
 
     return this.irctcPage;
   }
 
   /**
+   * Dismisses any IRCTC blocking dialog (English language popup or login modal) if visible.
+   */
+  async dismissLoginPopupIfVisible() {
+    const irctc = this.aadhaarPage.getIrctcLocators(this.irctcPage);
+    if (await irctc.englishBtn.isVisible().catch(() => false)) {
+      await irctc.englishBtn.click().catch(() => {});
+      await irctc.loginMask.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
+      return;
+    }
+    if (await irctc.loginMask.isVisible().catch(() => false)) {
+      if (await irctc.loginCloseBtn.isVisible().catch(() => false)) {
+        await irctc.loginCloseBtn.click().catch(() => {});
+      } else {
+        await this.irctcPage.keyboard.press('Escape').catch(() => {});
+      }
+      await irctc.loginMask.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
+    }
+  }
+
+  /**
    * Types into an IRCTC PrimeNG autocomplete input and selects the matching station option.
-   * Retries if an asynchronous popup interrupts typing.
+   * Retries cleanly if an asynchronous popup interrupts typing.
    * @param {import('@playwright/test').Locator} input
    * @param {string} query
    * @param {string} stationText
@@ -131,25 +150,25 @@ class IrctcAadhaarLinkActions {
     const irctc = this.aadhaarPage.getIrctcLocators(this.irctcPage);
     const opt = irctc.stationOption(stationText);
 
-    for (let attempt = 0; attempt < 4; attempt++) {
-      await input.click();
-      await input.fill('');
-      await input.pressSequentially(query, { delay: 60 });
-      const val = (await input.inputValue()).trim().toUpperCase();
-      if (!val.includes(query.toUpperCase())) {
-        continue;
-      }
+    for (let attempt = 0; attempt < 5; attempt++) {
+      await this.dismissLoginPopupIfVisible();
       try {
-        await opt.waitFor({ state: 'visible', timeout: 5000 });
-        await opt.click();
+        await input.click({ timeout: 5000 });
+        await input.fill('');
+        await input.pressSequentially(query, { delay: 50 });
+        const val = (await input.inputValue()).trim().toUpperCase();
+        if (!val.includes(query.toUpperCase())) {
+          continue;
+        }
+        await opt.waitFor({ state: 'visible', timeout: 4000 });
+        await opt.click({ timeout: 5000 });
         return;
       } catch {
-        // Retry if login modal interrupted autocomplete
+        // Retry if login modal interrupted typing or dropdown
       }
     }
 
-    await opt.waitFor({ state: 'visible', timeout: 10000 });
-    await opt.click();
+    throw new Error(`Failed to select IRCTC station "${stationText}" with query "${query}"`);
   }
 
   /**

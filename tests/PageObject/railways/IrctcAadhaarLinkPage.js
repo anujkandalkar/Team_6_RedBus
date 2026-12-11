@@ -53,8 +53,8 @@ class IrctcAadhaarLinkPage extends BasePage {
    */
   getIrctcLocators(irctcPage) {
     return {
-      englishBtn: irctcPage.locator("//button[text()='English']").first(),
-      loginMask: irctcPage.locator('#login_header_disable .ui-dialog-mask'),
+      englishBtn: irctcPage.locator("//button[normalize-space()='English']").first(),
+      loginMask: irctcPage.locator('.ui-dialog-mask').first(),
       loginCloseBtn: irctcPage
         .locator(
           '#login_header_disable a.loginCloseBtn, #login_header_disable .ui-dialog-titlebar-close, #login_header_disable i.fa-window-close'

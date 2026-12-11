@@ -1,0 +1,12 @@
+{
+  "orderFood": {
+    "trendingFoodItem": "Biryani"
+  },
+  "railMadad": {
+    "homeUrl": "https://railmadad.indianrailways.gov.in/madad/final/home.jsp",
+    "sampleReferenceId": "RM2026000099",
+    "hindiLabelPattern": "हिन्दी",
+    "englishLabel": "English",
+    "sampleSuggestionText": "Improve coach cleanliness notifications"
+  }
+}

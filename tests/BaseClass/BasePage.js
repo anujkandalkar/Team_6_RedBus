@@ -13,11 +13,24 @@ class BasePage {
   }
 
   /**
-   * Navigates to the given URL waiting for DOM content to load.
+   * Navigates to the given URL waiting for DOM content to load (with 1 retry on transient network errors).
    * @param {string} url
    */
   async navigate(url) {
-    await this.page.goto(url, { waitUntil: 'domcontentloaded' });
+    try {
+      await this.page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    } catch (err) {
+      if (
+        /Timeout|ERR_NAME_NOT_RESOLVED|ERR_NETWORK_CHANGED|ERR_CONNECTION_RESET|ERR_INTERNET_DISCONNECTED/i.test(
+          err.message
+        )
+      ) {
+        await this.page.waitForTimeout(1500);
+        await this.page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+      } else {
+        throw err;
+      }
+    }
   }
 
   /**
