@@ -4,10 +4,17 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "cucumber-js",
-    "test:bdd": "cucumber-js",
+    "test": "npm run test:bdd",
+    "test:bdd": "node utils/run-cucumber.js chromium",
+    "test:bdd:chromium": "node utils/run-cucumber.js chromium",
+    "test:bdd:firefox": "node utils/run-cucumber.js firefox",
+    "test:bdd:webkit": "node utils/run-cucumber.js webkit",
+    "test:bdd:all": "node utils/run-cucumber.js all",
     "test:tdd": "playwright test",
-    "test:login": "cucumber-js --tags @Login"
+    "test:tdd:chromium": "playwright test --project=chromium",
+    "test:tdd:firefox": "playwright test --project=firefox",
+    "test:tdd:webkit": "playwright test --project=webkit",
+    "test:login": "node utils/run-cucumber.js chromium --tags @Login"
   },
   "keywords": [],
   "author": "",

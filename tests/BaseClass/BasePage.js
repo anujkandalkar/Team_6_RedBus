@@ -52,7 +52,6 @@ class BasePage {
   async fillLocator(locator, value) {
     const target = locator.first();
     await expect(target).toBeVisible({ timeout: 10000 });
-    await target.clear();
     await target.fill(value);
   }
 

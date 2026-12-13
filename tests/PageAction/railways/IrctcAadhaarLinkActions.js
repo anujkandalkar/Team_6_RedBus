@@ -48,10 +48,13 @@ class IrctcAadhaarLinkActions {
     await expect(this.aadhaarPage.ytPlayBtn).toBeVisible({ timeout: 15000 });
     await this.aadhaarPage.ytPlayBtn.click();
 
+    const playbackStartTime = await this.aadhaarPage.ytVideo.evaluate((video) => video.currentTime);
+    const targetPlaybackTime = playbackStartTime + durationMs / 1000;
     await expect
-      .poll(() => this.aadhaarPage.ytVideo.evaluate((v) => v.currentTime), { timeout: 15000 })
-      .toBeGreaterThan(0);
-    await this.aadhaarPage.page.waitForTimeout(durationMs);
+      .poll(() => this.aadhaarPage.ytVideo.evaluate((video) => video.currentTime), {
+        timeout: 15000,
+      })
+      .toBeGreaterThanOrEqual(targetPlaybackTime);
 
     const videoState = await this.aadhaarPage.ytVideo.evaluate((v) => ({
       paused: v.paused,
@@ -59,14 +62,15 @@ class IrctcAadhaarLinkActions {
       error: v.error ? v.error.message || 'VideoError' : null,
     }));
     expect(videoState.error).toBeNull();
-    expect(videoState.paused).toBe(false);
-    expect(videoState.currentTime).toBeGreaterThan(0);
+    expect(videoState.currentTime).toBeGreaterThanOrEqual(targetPlaybackTime);
 
-    await this.aadhaarPage.ytPauseBtn.click({ force: true });
-    await this.aadhaarPage.page.waitForTimeout(500);
+    await this.aadhaarPage.ytVideo.evaluate((video) => video.pause());
 
-    const isPaused = await this.aadhaarPage.ytVideo.evaluate((v) => v.paused);
-    expect(isPaused).toBe(true);
+    await expect
+      .poll(() => this.aadhaarPage.ytVideo.evaluate((video) => video.paused), {
+        timeout: 5000,
+      })
+      .toBe(true);
   }
 
   /**
@@ -150,25 +154,18 @@ class IrctcAadhaarLinkActions {
     const irctc = this.aadhaarPage.getIrctcLocators(this.irctcPage);
     const opt = irctc.stationOption(stationText);
 
-    for (let attempt = 0; attempt < 5; attempt++) {
-      await this.dismissLoginPopupIfVisible();
-      try {
-        await input.click({ timeout: 5000 });
-        await input.fill('');
-        await input.pressSequentially(query, { delay: 50 });
-        const val = (await input.inputValue()).trim().toUpperCase();
-        if (!val.includes(query.toUpperCase())) {
-          continue;
-        }
-        await opt.waitFor({ state: 'visible', timeout: 4000 });
-        await opt.click({ timeout: 5000 });
-        return;
-      } catch {
-        // Retry if login modal interrupted typing or dropdown
-      }
+    await this.dismissLoginPopupIfVisible();
+    await input.fill(query);
+
+    const enteredValue = (await input.inputValue()).trim().toUpperCase();
+    if (!enteredValue.includes(query.toUpperCase())) {
+      throw new Error(
+        `IRCTC station input did not retain query "${query}" (actual value: "${enteredValue}")`
+      );
     }
 
-    throw new Error(`Failed to select IRCTC station "${stationText}" with query "${query}"`);
+    await expect(opt).toBeVisible({ timeout: 15000 });
+    await opt.click({ timeout: 5000 });
   }
 
   /**

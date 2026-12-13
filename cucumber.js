@@ -8,7 +8,7 @@ module.exports = {
     require: ['BDD/StepDefinitions/**/*.js', 'BDD/Hooks/**/*.js'],
     format: [
       'progress-bar',
-      'html:reports/cucumber-report.html',
+      `html:reports/cucumber-${process.env.BROWSER || 'chromium'}-report.html`,
     ],
   },
 };
