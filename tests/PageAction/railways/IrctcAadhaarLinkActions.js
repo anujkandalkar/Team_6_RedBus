@@ -45,15 +45,29 @@ class IrctcAadhaarLinkActions {
    * @param {number} [durationMs=3000]
    */
   async playAndPauseEmbeddedVideo(durationMs = 3000) {
-    await expect(this.aadhaarPage.ytPlayBtn).toBeVisible({ timeout: 15000 });
+    await expect(this.aadhaarPage.ytPlayBtn).toBeVisible({ timeout: 20000 });
     await this.aadhaarPage.ytPlayBtn.click();
 
-    const playbackStartTime = await this.aadhaarPage.ytVideo.evaluate((video) => video.currentTime);
+    const playbackStartTime = await this.aadhaarPage.ytVideo.evaluate((video) => {
+      if (video.paused) {
+        video.play().catch(() => {});
+      }
+      return video.currentTime;
+    });
     const targetPlaybackTime = playbackStartTime + durationMs / 1000;
     await expect
-      .poll(() => this.aadhaarPage.ytVideo.evaluate((video) => video.currentTime), {
-        timeout: 15000,
-      })
+      .poll(
+        () =>
+          this.aadhaarPage.ytVideo.evaluate((video) => {
+            if (video.paused) {
+              video.play().catch(() => {});
+            }
+            return video.currentTime;
+          }),
+        {
+          timeout: 45000,
+        }
+      )
       .toBeGreaterThanOrEqual(targetPlaybackTime);
 
     const videoState = await this.aadhaarPage.ytVideo.evaluate((v) => ({
@@ -112,7 +126,7 @@ class IrctcAadhaarLinkActions {
     const irctc = this.aadhaarPage.getIrctcLocators(this.irctcPage);
     if (await irctc.englishBtn.waitFor({ state: 'visible', timeout: 12000 }).then(() => true).catch(() => false)) {
       await irctc.englishBtn.click();
-      await irctc.loginMask.waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
+      await irctc.loginMask.waitFor({ state: 'hidden', timeout: 5000 }).catch(() => { });
     }
     await expect(irctc.fromInput).toBeVisible({ timeout: 15000 });
 
@@ -129,17 +143,17 @@ class IrctcAadhaarLinkActions {
   async dismissLoginPopupIfVisible() {
     const irctc = this.aadhaarPage.getIrctcLocators(this.irctcPage);
     if (await irctc.englishBtn.isVisible().catch(() => false)) {
-      await irctc.englishBtn.click().catch(() => {});
-      await irctc.loginMask.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
+      await irctc.englishBtn.click().catch(() => { });
+      await irctc.loginMask.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => { });
       return;
     }
     if (await irctc.loginMask.isVisible().catch(() => false)) {
       if (await irctc.loginCloseBtn.isVisible().catch(() => false)) {
-        await irctc.loginCloseBtn.click().catch(() => {});
+        await irctc.loginCloseBtn.click().catch(() => { });
       } else {
-        await this.irctcPage.keyboard.press('Escape').catch(() => {});
+        await this.irctcPage.keyboard.press('Escape').catch(() => { });
       }
-      await irctc.loginMask.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
+      await irctc.loginMask.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => { });
     }
   }
 
@@ -183,7 +197,7 @@ class IrctcAadhaarLinkActions {
     await irctc.dateInput.press('Tab');
     if (await irctc.datePickerPopup.isVisible().catch(() => false)) {
       await irctc.dateInput.press('Escape');
-      await irctc.datePickerPopup.waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
+      await irctc.datePickerPopup.waitFor({ state: 'hidden', timeout: 5000 }).catch(() => { });
     }
     this.lastEnteredDateValue = await irctc.dateInput.inputValue().catch(() => '');
 

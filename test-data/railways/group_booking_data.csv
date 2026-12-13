@@ -1,0 +1,3 @@
+fullName,mobileNo,email,passengers,pnr,message,expectedError
+Anuj Kandalkar,8600494579,kandalkaranuj35@gmail.com,20,1013,Group booking inquiry,Entered PNR is not valid
+Anuj Kandalkar,8600494579,kandalkaranuj35@gmail.com,2,1013,hoo,Please enter passengers between 15 to 1000

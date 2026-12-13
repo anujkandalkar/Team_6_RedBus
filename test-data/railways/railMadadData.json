@@ -1,0 +1,9 @@
+{
+  "redRailUrl": "https://www.redbus.in/railways",
+  "homeUrl": "https://railmadad.indianrailways.gov.in/madad/final/home.jsp",
+  "sampleReferenceId": "RM2026000099",
+  "hindiLanguageLabel": "हिन्दी",
+  "englishLanguageLabel": "English",
+  "suggestionOption": "New Train",
+  "defaultSelectLabel": "--Select--"
+}
