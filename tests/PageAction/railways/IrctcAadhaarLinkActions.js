@@ -95,10 +95,13 @@ class IrctcAadhaarLinkActions {
   async handoffToIrctcAndSelectEnglish() {
     const context = this.aadhaarPage.page.context();
     await this.aadhaarPage.waitForVisible(this.aadhaarPage.continueToAadharLink);
-    await this.aadhaarPage.continueToAadharLink.scrollIntoViewIfNeeded();
+    await this.aadhaarPage.continueToAadharLink.evaluate((el) => {
+      el.removeAttribute('target');
+      el.scrollIntoView({ block: 'center', inline: 'nearest' });
+    });
 
     const [newPage] = await Promise.all([
-      context.waitForEvent('page', { timeout: 15000 }).catch(() => null),
+      context.waitForEvent('page', { timeout: 1500 }).catch(() => null),
       this.aadhaarPage.clickLocator(this.aadhaarPage.continueToAadharLink),
     ]);
 

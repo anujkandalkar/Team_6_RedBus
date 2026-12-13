@@ -1,7 +1,8 @@
-
 const {
   Before,
   After,
+  AfterStep,
+  Status,
   setDefaultTimeout,
 } = require('@cucumber/cucumber');
 
@@ -19,13 +20,51 @@ if (!browserType) {
 
 setDefaultTimeout(60 * 1000);
 
-const screenshotDir = path.resolve('reports/screenshots');
-const videoDir = path.resolve('reports/videos');
+function sanitizeName(value, maxLength = 80) {
+  return (value || 'unknown')
+    .replace(/[^a-zA-Z0-9_-]/g, '_')
+    .replace(/_+/g, '_')
+    .replace(/^_|_$/g, '')
+    .slice(0, maxLength);
+}
 
-fs.mkdirSync(screenshotDir, { recursive: true });
-fs.mkdirSync(videoDir, { recursive: true });
+function formatTimestamp() {
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  })
+    .formatToParts(now)
+    .reduce((acc, part) => {
+      acc[part.type] = part.value;
+      return acc;
+    }, {});
 
-Before(async function () {
+  const ms = String(now.getMilliseconds()).padStart(3, '0');
+  return `${parts.year}-${parts.month}-${parts.day}_${parts.hour}-${parts.minute}-${parts.second}-${ms}_IST`;
+}
+
+Before(async function (scenario) {
+  const rawFeatureUri = scenario.gherkinDocument?.uri || 'feature';
+  const featureName = sanitizeName(path.basename(rawFeatureUri, '.feature'));
+  const testCaseName = sanitizeName(scenario.pickle?.name || 'scenario');
+
+  this.featureName = featureName;
+  this.testCaseName = testCaseName;
+  this.stepIndex = 0;
+
+  this.testVideoDir = path.resolve('reports', browserName, featureName, testCaseName, 'videos');
+  this.testScreenshotDir = path.resolve('reports', browserName, featureName, testCaseName, 'screenshots');
+
+  fs.mkdirSync(this.testVideoDir, { recursive: true });
+  fs.mkdirSync(this.testScreenshotDir, { recursive: true });
+
   const launchOptions = {
     headless: false,
     slowMo: 100,
@@ -43,7 +82,7 @@ Before(async function () {
       height: 720,
     },
     recordVideo: {
-      dir: videoDir,
+      dir: this.testVideoDir,
       size: {
         width: 1280,
         height: 720,
@@ -54,19 +93,18 @@ Before(async function () {
   this.page = await this.context.newPage();
 });
 
-After(async function (scenario) {
-  try {
-    if (this.page) {
-      const scenarioName = scenario.pickle.name
-        .replace(/[^a-zA-Z0-9]/g, '_');
+AfterStep(async function (step) {
+  this.stepIndex = (this.stepIndex || 0) + 1;
 
-      const timestamp = new Date()
-        .toISOString()
-        .replace(/[:.]/g, '-');
+  try {
+    if (this.page && !this.page.isClosed()) {
+      const status = step.result?.status === Status.PASSED ? 'PASS' : 'FAIL';
+      const stepText = sanitizeName(step.pickleStep?.text || 'step', 60);
+      const timestamp = formatTimestamp();
 
       const screenshotPath = path.join(
-        screenshotDir,
-        `${scenarioName}_${timestamp}.png`
+        this.testScreenshotDir,
+        `Step_${this.stepIndex}_${stepText}_${status}_${timestamp}.png`
       );
 
       const screenshot = await this.page.screenshot({
@@ -76,13 +114,17 @@ After(async function (scenario) {
       });
 
       await this.attach(screenshot, 'image/png');
-
-      console.log(`Screenshot saved: ${screenshotPath}`);
     }
   } catch (error) {
-    console.error('Screenshot error:', error);
-  } finally {
-    if (this.page) {
+    console.error(`Step ${this.stepIndex} screenshot error:`, error);
+  }
+});
+
+After(async function () {
+  const video = this.page ? this.page.video() : null;
+
+  try {
+    if (this.page && !this.page.isClosed()) {
       await this.page.close();
     }
 
@@ -90,6 +132,25 @@ After(async function (scenario) {
       await this.context.close();
     }
 
+    if (video) {
+      const rawVideoPath = await video.path().catch(() => null);
+      if (rawVideoPath && fs.existsSync(rawVideoPath)) {
+        const targetVideoName = `${this.testCaseName}_${formatTimestamp()}.webm`;
+        const targetVideoPath = path.join(this.testVideoDir, targetVideoName);
+        fs.renameSync(rawVideoPath, targetVideoPath);
+
+        // Keep only the single renamed video for this test case (remove extra tab videos)
+        for (const file of fs.readdirSync(this.testVideoDir)) {
+          if (file !== targetVideoName) {
+            fs.rmSync(path.join(this.testVideoDir, file), { force: true });
+          }
+        }
+        console.log(`Video saved: ${targetVideoPath}`);
+      }
+    }
+  } catch (error) {
+    console.error('Video/Cleanup error:', error);
+  } finally {
     if (this.browser) {
       await this.browser.close();
     }

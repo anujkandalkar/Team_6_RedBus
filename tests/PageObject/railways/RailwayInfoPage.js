@@ -177,13 +177,14 @@ class RailwayInfoPage extends BasePage {
     }
 
     await targetLinkLocator.waitFor({ state: 'visible', timeout: 5000 });
-    await targetLinkLocator.evaluate((el) =>
-      el.scrollIntoView({ block: 'center', inline: 'nearest' })
-    );
+    await targetLinkLocator.evaluate((el) => {
+      el.removeAttribute('target');
+      el.scrollIntoView({ block: 'center', inline: 'nearest' });
+    });
     await this.page.waitForTimeout(200);
 
     const context = this.page.context();
-    const pagePromise = context.waitForEvent('page', { timeout: 10000 }).catch(() => null);
+    const pagePromise = context.waitForEvent('page', { timeout: 1500 }).catch(() => null);
     try {
       await targetLinkLocator.click({ timeout: 4000 });
     } catch {
