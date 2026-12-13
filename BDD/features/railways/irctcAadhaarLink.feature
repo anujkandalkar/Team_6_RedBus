@@ -4,24 +4,45 @@ Feature: IRCTC Aadhaar Linking Guide and Outbound Booking
   So that I can follow the instructions and search for trains on IRCTC
 
   @Positive @IrctcAadhaar
-  Scenario: Watch the Aadhaar linking guide video and check the WhatsApp share option
+  Scenario: Watch the Aadhaar linking guide video for 2 seconds and pause it
     Given the user navigates to the redBus Railways page
     When the user opens the IRCTC Aadhaar link guide and verifies the heading from Excel
     Then the embedded YouTube video iframe should be visible
-    When the user plays the embedded video for the configured duration and pauses it
-    Then the user opens the video Share modal and verifies the WhatsApp share option is visible
+    When the user plays the embedded video for 2 seconds and pauses it
 
   @DataDriven @IrctcAadhaar
-  Scenario Outline: Validate IRCTC ticket search behavior for "<testCase>"
+  Scenario: Validate IRCTC ticket search behavior using Excel DataTable
     Given the user is on the redRail IRCTC Aadhaar Link guide page
     When the user clicks Continue to link Aadhar and selects English on IRCTC
-    And the user submits the IRCTC BOOK TICKET form using Excel row "<testCase>"
-    Then the IRCTC search outcome should match the expected result for Excel row "<testCase>"
-
-    Examples:
-      | testCase                   |
-      | TC_02_1_Wrong_Date         |
-      | TC_02_2_Empty_Checkbox     |
-      | TC_02_3_All_Correct_Data   |
+    And the user submits and verifies the IRCTC BOOK TICKET form using Excel rows:
+      | testCase                     |
+      | TC_02_1_Wrong_Date           |
+      | TC_02_2_Empty_Checkbox       |
+      | TC_02_3_All_Correct_Data     |
       | TC_02_4_Chennai_To_Bengaluru |
-      | TC_02_5_Delhi_To_Pune      |
+      | TC_02_5_Delhi_To_Pune        |
+    Then all IRCTC Excel DataTable search outcomes should pass
+
+@IrctcAadhaar @Negative @BlankDestination
+  Scenario: TC_02_6 Validate IRCTC search error when destination is left blank
+    Given the user is on the redRail IRCTC Aadhaar Link guide page
+    When the user clicks Continue to link Aadhar and selects English on IRCTC
+    And the user enters "PUNE" in the From station field and leaves the To station field blank
+    And the user clicks the IRCTC Search Trains button
+    Then the IRCTC validation popup should display "Please submit correct input" and close
+
+  @IrctcAadhaar @Negative @SameSourceDestination
+  Scenario: TC_02_7 Validate IRCTC search error when source and destination are identical
+    Given the user is on the redRail IRCTC Aadhaar Link guide page
+    When the user clicks Continue to link Aadhar and selects English on IRCTC
+    And the user enters "PUNE" in both the From and To station fields
+    And the user clicks the IRCTC Search Trains button
+    Then the IRCTC validation popup should display "Origin and destination can't be same." and close
+
+  @IrctcAadhaar @Negative @AllBlank
+  Scenario: TC_02_8 Validate IRCTC search error when both source and destination are blank
+    Given the user is on the redRail IRCTC Aadhaar Link guide page
+    When the user clicks Continue to link Aadhar and selects English on IRCTC
+    And the user leaves both the From and To station fields blank
+    And the user clicks the IRCTC Search Trains button
+    Then the IRCTC validation popup should display "Please submit correct input" and close

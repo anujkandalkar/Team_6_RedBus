@@ -86,6 +86,15 @@ class IrctcAadhaarLinkPage extends BasePage {
       trainResultCards: irctcPage.locator(
         "//div[contains(@class,'train-heading')] | //app-train-avl-enq"
       ),
+      errorDialog: irctcPage
+        .locator('[role="alert"], .ui-toast-message, .p-toast-message, .ui-dialog:visible, .p-dialog:visible, [role="dialog"]:visible')
+        .filter({ hasText: /Error|Please submit|Origin and destination/i })
+        .first(),
+      errorDialogOkBtn: irctcPage
+        .locator(
+          '[role="alert"] a, [role="alert"] button, .ui-toast-close-icon, .p-toast-icon-close, .ui-dialog:visible button, .p-dialog:visible button, [role="dialog"]:visible button'
+        )
+        .first(),
     };
   }
 }

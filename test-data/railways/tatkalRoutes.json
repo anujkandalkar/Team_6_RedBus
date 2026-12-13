@@ -1,0 +1,23 @@
+{
+  "route1": {
+    "source": "Pune Jn",
+    "sourceCode": "PUNE",
+    "destination": "Kalyan Jn",
+    "destinationCode": "KYN",
+    "expectedUrlPattern": "https://www.redbus.in/railways/search?src=PUNE&dst=KYN"
+  },
+  "route2": {
+    "source": "New Delhi",
+    "sourceCode": "NDLS",
+    "destination": "Patna Jn",
+    "destinationCode": "PNBE",
+    "expectedUrlPattern": "https://www.redbus.in/railways/search?src=NDLS&dst=PNBE"
+  },
+  "route3": {
+    "source": "Howrah Jn",
+    "sourceCode": "HWH",
+    "destination": "Ranchi Jn",
+    "destinationCode": "RNC",
+    "expectedUrlPattern": "https://www.redbus.in/railways/search?src=HWH&dst=RNC"
+  }
+}
