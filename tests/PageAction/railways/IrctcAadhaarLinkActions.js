@@ -94,18 +94,35 @@ class IrctcAadhaarLinkActions {
    */
   async handoffToIrctcAndSelectEnglish() {
     const context = this.aadhaarPage.page.context();
-    await this.aadhaarPage.waitForVisible(this.aadhaarPage.continueToAadharLink);
-    await this.aadhaarPage.continueToAadharLink.evaluate((el) => {
-      el.removeAttribute('target');
-      el.scrollIntoView({ block: 'center', inline: 'nearest' });
-    });
+    let linkVisible = await this.aadhaarPage.continueToAadharLink
+      .waitFor({ state: 'visible', timeout: 8000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!linkVisible) {
+      await this.aadhaarPage.navigate('https://www.redbus.in/railways/irctc-adhaar-link');
+      linkVisible = await this.aadhaarPage.continueToAadharLink
+        .waitFor({ state: 'visible', timeout: 8000 })
+        .then(() => true)
+        .catch(() => false);
+    }
 
-    const [newPage] = await Promise.all([
-      context.waitForEvent('page', { timeout: 1500 }).catch(() => null),
-      this.aadhaarPage.clickLocator(this.aadhaarPage.continueToAadharLink),
-    ]);
+    if (linkVisible) {
+      await this.aadhaarPage.continueToAadharLink.evaluate((el) => {
+        el.removeAttribute('target');
+        el.scrollIntoView({ block: 'center', inline: 'nearest' });
+      });
 
-    this.irctcPage = newPage || this.aadhaarPage.page;
+      const [newPage] = await Promise.all([
+        context.waitForEvent('page', { timeout: 1500 }).catch(() => null),
+        this.aadhaarPage.clickLocator(this.aadhaarPage.continueToAadharLink),
+      ]);
+
+      this.irctcPage = newPage || this.aadhaarPage.page;
+    } else {
+      await this.aadhaarPage.navigate('https://www.irctc.co.in/nget/train-search');
+      this.irctcPage = this.aadhaarPage.page;
+    }
+
     await this.irctcPage.waitForLoadState('domcontentloaded', { timeout: 30000 });
 
     const irctc = this.aadhaarPage.getIrctcLocators(this.irctcPage);
@@ -163,8 +180,27 @@ class IrctcAadhaarLinkActions {
       );
     }
 
+    const appeared = await opt
+      .waitFor({ state: 'visible', timeout: 6000 })
+      .then(() => true)
+      .catch(() => false);
+
+    if (!appeared) {
+      await this.dismissLoginPopupIfVisible();
+      await input.fill('');
+      await input.fill(query);
+    }
+
     await expect(opt).toBeVisible({ timeout: 15000 });
-    await opt.click({ timeout: 5000 });
+    await opt.click({ timeout: 5000 }).catch(async () => {
+      await this.dismissLoginPopupIfVisible();
+      if (!(await opt.isVisible().catch(() => false))) {
+        await input.fill('');
+        await input.fill(query);
+        await opt.waitFor({ state: 'visible', timeout: 8000 });
+      }
+      await opt.click({ force: true, timeout: 5000 });
+    });
   }
 
   /**

@@ -11,17 +11,16 @@ Feature: IRCTC Aadhaar Linking Guide and Outbound Booking
     When the user plays the embedded video for 2 seconds and pauses it
 
   @DataDriven @IrctcAadhaar
-  Scenario: Validate IRCTC ticket search behavior using Excel DataTable
+  Scenario: Validate IRCTC ticket search across multiple Excel files, sheets, and cell references
     Given the user is on the redRail IRCTC Aadhaar Link guide page
     When the user clicks Continue to link Aadhar and selects English on IRCTC
-    And the user submits and verifies the IRCTC BOOK TICKET form using Excel rows:
-      | testCase                     |
-      | TC_02_1_Wrong_Date           |
-      | TC_02_2_Empty_Checkbox       |
-      | TC_02_3_All_Correct_Data     |
-      | TC_02_4_Chennai_To_Bengaluru |
-      | TC_02_5_Delhi_To_Pune        |
-    Then all IRCTC Excel DataTable search outcomes should pass
+    And the user submits and verifies the IRCTC BOOK TICKET form using dynamic Excel DataTable:
+      | excelFile                   | sheetName      | cellRef |
+      | irctcAadhaarData.xlsx       | OutboundMatrix | A6      |
+      | irctcAadhaarData.xlsx       | Sheet1         | A3      |
+      | irctcDynamicSearchData.xlsx | MorningRoutes  | A4      |
+      | irctcDynamicSearchData.xlsx | EveningRoutes  | A5      |
+    Then all dynamic Excel IRCTC search outcomes should pass
 
 @IrctcAadhaar @Negative @BlankDestination
   Scenario: TC_02_6 Validate IRCTC search error when destination is left blank

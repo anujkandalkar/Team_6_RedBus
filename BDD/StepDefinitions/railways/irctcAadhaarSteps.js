@@ -1,4 +1,5 @@
 const path = require('path');
+const XLSX = require('xlsx');
 const { Given, When, Then } = require('@cucumber/cucumber');
 const { IrctcAadhaarLinkActions } = require('../../../tests/PageAction/railways/IrctcAadhaarLinkActions');
 const { readExcelSheet } = require('../../../tests/BaseClass/excelReader');
@@ -11,14 +12,29 @@ try {
 } catch {
   // Fallback when GuideConfig sheet is not present in irctcAadhaarData.xlsx
 }
-const outboundMatrix = readExcelSheet(excelPath, 'OutboundMatrix');
 
-function getOutboundRow(testCase) {
-  const row = outboundMatrix.find((item) => item.testCase === testCase);
-  if (!row) {
-    throw new Error(`Test case "${testCase}" not found in OutboundMatrix sheet of ${excelPath}`);
+function resolveExcelPath(excelFile) {
+  if (path.isAbsolute(excelFile)) return excelFile;
+  if (excelFile.includes('/') || excelFile.includes('\\')) {
+    return path.resolve(process.cwd(), excelFile);
   }
-  return row;
+  return path.resolve(__dirname, '../../../test-data/railways', excelFile);
+}
+
+function getExcelRowByCellRef({ excelFile, sheetName, cellRef }) {
+  const filePath = resolveExcelPath(excelFile);
+  const sheetRows = readExcelSheet(filePath, sheetName);
+  const normalizedRef = String(cellRef || '').trim().toUpperCase();
+  const { r } = XLSX.utils.decode_cell(normalizedRef);
+  const rowIndex = r - 1;
+
+  if (Number.isNaN(rowIndex) || rowIndex < 0 || rowIndex >= sheetRows.length) {
+    throw new Error(
+      `Cell "${cellRef}" maps to row ${rowIndex + 1} which is out of bounds for sheet "${sheetName}" in ${filePath}`
+    );
+  }
+
+  return sheetRows[rowIndex];
 }
 
 Given('the user is on the redRail IRCTC Aadhaar Link guide page', async function () {
@@ -31,25 +47,30 @@ When('the user clicks Continue to link Aadhar and selects English on IRCTC', asy
 });
 
 When(
-  'the user submits and verifies the IRCTC BOOK TICKET form using Excel rows:',
+  'the user submits and verifies the IRCTC BOOK TICKET form using dynamic Excel DataTable:',
   { timeout: 180 * 1000 },
   async function (dataTable) {
-    const rows = dataTable.hashes();
-    const irctcHomeUrl = this.aadhaarActions.irctcPage.url();
-    this.irctcDataTableVerified = false;
+    const entries = dataTable.hashes();
+    this.dynamicExcelVerified = false;
 
-    for (let i = 0; i < rows.length; i++) {
-      const { testCase } = rows[i];
-      const row = getOutboundRow(testCase);
+    for (let i = 0; i < entries.length; i++) {
+      const entry = entries[i];
+      const row = getExcelRowByCellRef(entry);
+      console.log(
+        `[DynamicExcel] File="${entry.excelFile}" Sheet="${entry.sheetName}" Cell=${entry.cellRef} -> ${row.testCase} (${row.from} -> ${row.to}, ${row.date})`
+      );
 
       await this.aadhaarActions.fillAndSubmitIrctcBookTicket(row);
       await this.aadhaarActions.verifyIrctcSearchOutcome(row);
 
-      if (i < rows.length - 1) {
-        await this.aadhaarActions.irctcPage.goto(irctcHomeUrl, {
-          waitUntil: 'domcontentloaded',
-          timeout: 30000,
-        });
+      if (i < entries.length - 1) {
+        const currentUrl = this.aadhaarActions.irctcPage.url();
+        if (!currentUrl.includes('train-search')) {
+          await this.aadhaarActions.irctcPage.goBack({
+            waitUntil: 'domcontentloaded',
+            timeout: 30000,
+          });
+        }
         await this.aadhaarActions.dismissLoginPopupIfVisible();
         const irctc = this.aadhaarActions.aadhaarPage.getIrctcLocators(
           this.aadhaarActions.irctcPage
@@ -58,13 +79,13 @@ When(
       }
     }
 
-    this.irctcDataTableVerified = true;
+    this.dynamicExcelVerified = true;
   }
 );
 
-Then('all IRCTC Excel DataTable search outcomes should pass', async function () {
-  if (!this.irctcDataTableVerified) {
-    throw new Error('IRCTC Excel DataTable search outcomes did not complete.');
+Then('all dynamic Excel IRCTC search outcomes should pass', async function () {
+  if (!this.dynamicExcelVerified) {
+    throw new Error('Dynamic Excel IRCTC search outcomes did not complete.');
   }
 });
 
