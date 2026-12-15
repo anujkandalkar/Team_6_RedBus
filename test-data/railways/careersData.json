@@ -1,0 +1,68 @@
+{
+  "searchScenario": {
+    "keyword": "Deputy Manager - Finance",
+    "expectedCount": "1 Open roles"
+  },
+  "deptLocationScenario": {
+    "department": "Performance Marketing - Management",
+    "location": "Bangalore",
+    "expectedCount": "3 Open roles"
+  },
+  "applyRedirectScenario": {
+    "experienceFrom": "4",
+    "expectedCount": "2 Open roles",
+    "expectedLoginUrl": "https://gommt.darwinbox.in/ms/candidatev2/main/auth/login"
+  },
+  "jobSearchOptions": [
+    {
+      "keyword": "Deputy Manager - Finance",
+      "expectedCount": "1 Open roles"
+    },
+    {
+      "keyword": "Pricing Analyst",
+      "expectedCount": "1 Open roles"
+    },
+    {
+      "keyword": "Assistant Manager",
+      "expectedCount": "6 Open roles"
+    },
+    {
+      "keyword": "Product Manager - Hotels",
+      "expectedCount": "1 Open roles"
+    },
+    {
+      "keyword": "Specialist - CLM",
+      "expectedCount": "1 Open roles"
+    }
+  ],
+  "filterCombinations": [
+    {
+      "department": "",
+      "location": "",
+      "experienceFrom": "",
+      "experienceTo": "6",
+      "expectedCount": "11 Open roles"
+    },
+    {
+      "department": "",
+      "location": "",
+      "experienceFrom": "2",
+      "experienceTo": "6",
+      "expectedCount": "3 Open roles"
+    },
+    {
+      "department": "Marketing - Management",
+      "location": "Bangalore",
+      "experienceFrom": "",
+      "experienceTo": "",
+      "expectedCount": "3 Open roles"
+    },
+    {
+      "department": "",
+      "location": "Delhi",
+      "experienceFrom": "3",
+      "experienceTo": "",
+      "expectedCount": "0 Open roles"
+    }
+  ]
+}
