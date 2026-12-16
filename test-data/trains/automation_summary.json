@@ -1,0 +1,63 @@
+{
+  "fetched_columns": [
+    "TestCaseID",
+    "FromStation",
+    "ToStation",
+    "JourneyDate",
+    "ExpectedResult"
+  ],
+  "total_files_checked": 2,
+  "files_processed": 2,
+  "total_rows_fetched": 3,
+  "ready_rows": 2,
+  "incomplete_rows": 1,
+  "ready_records": [
+    {
+      "SourceFile": "Parameterized_Data_Part1.xlsx",
+      "TestCaseID": "TC_01",
+      "FromStation": "Pune",
+      "ToStation": "Bengaluru",
+      "JourneyDate": "15-12-2026",
+      "ExpectedResult": "Available trains displayed",
+      "AutomationStatus": "READY"
+    },
+    {
+      "SourceFile": "Parameterized_Data_Part1.xlsx",
+      "TestCaseID": "TC_02",
+      "FromStation": "Pune",
+      "ToStation": "Pune",
+      "JourneyDate": "15-12-2026",
+      "ExpectedResult": "Validation error shown, search blocked",
+      "AutomationStatus": "READY"
+    }
+  ],
+  "incomplete_records": [
+    {
+      "SourceFile": "Parameterized_Data_Part1.xlsx",
+      "TestCaseID": "TC_09",
+      "FromStation": "Pune",
+      "ToStation": NaN,
+      "JourneyDate": "15-12-2026",
+      "ExpectedResult": "Search without destination prevented",
+      "AutomationStatus": "INCOMPLETE_DATA",
+      "MissingFields": [
+        "ToStation"
+      ]
+    }
+  ],
+  "output_excel": "C:\\Users\\HP\\Downloads\\redbus-automation\\redbus-automation\\data\\fetched_test_data.xlsx",
+  "file_details": [
+    {
+      "file": "Parameterized_Data_Part1.xlsx",
+      "status": "PROCESSED",
+      "rows_fetched": 3,
+      "missing_columns": []
+    },
+    {
+      "file": "Parameterized_Data_Part2.xlsx",
+      "status": "PROCESSED",
+      "rows_fetched": 0,
+      "missing_columns": []
+    }
+  ]
+}

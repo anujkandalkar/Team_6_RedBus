@@ -1,0 +1,11 @@
+=== DATA AUTOMATION REPORT ===
+Total Rows Fetched : 3
+READY Rows         : 2
+INCOMPLETE Rows    : 1
+
+--- READY / COMPLETE ROWS ---
+- TC_01 (Parameterized_Data_Part1.xlsx): READY
+- TC_02 (Parameterized_Data_Part1.xlsx): READY
+
+--- INCOMPLETE / FAILED DATA ROWS ---
+- TC_09 (Parameterized_Data_Part1.xlsx): INCOMPLETE_DATA | Missing: ToStation

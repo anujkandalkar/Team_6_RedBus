@@ -22,7 +22,7 @@
   "type": "commonjs",
   "devDependencies": {
     "@cucumber/cucumber": "^13.3.0",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "xlsx": "^0.18.5"
   }
 }
