@@ -6,14 +6,14 @@ Feature: Order Food on IRCTC eCatering from redBus Railways
   Background:
     Given the user navigates to the redBus Railways page
 
-  @TC_FOOD_01 @OrderFood
+  @OrderFood @121
   Scenario: Verify Invalid PNR error when ordering Biryani
     When the user opens IRCTC eCatering from Order Food
     And the user searches for "biryani" and selects Biryani in Food
     And the user enters dummy PNR "1234567890" and clicks SUBMIT
     Then the invalid PNR error message "Invalid PNR. Please enter a valid PNR" should be visible
 
-  @TC_FOOD_02 @OrderFood
+  @OrderFood @122
   Scenario: Verify PNR prompt when adding Pizza from Bhopal restaurant
     When the user opens IRCTC eCatering from Order Food
     And the user searches for "pizza" and selects Pizza in Food
@@ -21,7 +21,7 @@ Feature: Order Food on IRCTC eCatering from redBus Railways
     And the user clicks ADD on the first food item
     Then the modal heading "PNR needed to add items" should be displayed
 
-  @TC_FOOD_03 @OrderFood
+  @OrderFood @123
   Scenario: Verify Group Booking validation errors using CSV data
     When the user opens IRCTC eCatering from Order Food
     Then the user validates Group Booking callback errors for all CSV datasets
@@ -29,13 +29,13 @@ Feature: Order Food on IRCTC eCatering from redBus Railways
       | Invalid PNR | PNR 1013 with 20 passengers  |
       | Passengers  | PNR 1013 with 2 passengers   |
 
-  @TC_FOOD_04 @OrderFood
+  @OrderFood @124
   Scenario: Verify PNR prompt when ordering via Important Stations (Nagpur)
     When the user opens IRCTC eCatering from Order Food
     And the user navigates to Nagpur from Important Stations and opens the first restaurant
     Then the modal heading "PNR needed to add items" should be displayed after clicking ADD
 
-  @TC_FOOD_05 @OrderFood
+  @OrderFood @125
   Scenario: Verify Register as a Restaurant Owner navigation URL
     When the user opens IRCTC eCatering from Order Food
     And the user clicks REGISTER NOW on the vendor registration banner

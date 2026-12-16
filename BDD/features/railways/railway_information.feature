@@ -3,7 +3,7 @@ Feature: Railway Information, Premium Tatkal, Railway Stations & Tatkal Booking 
   I want to validate Premium Tatkal search validations, Railway Station train availability, and Tatkal Ticket Booking
   So that I can verify both negative edge cases and positive train availability flows
 
-  @Negative @RailwayInfo @TC01
+  @Negative @RailwayInfo @141
   Scenario: TC01 - Premium Tatkal search with identical source and destination navigates to No Trains found
     Given the user navigates to "https://www.redbus.in/railways" and scrolls to "redRail is featured on"
     When the user expands "Railway Information" dropdown and clicks "Premium Tatkal" to open "https://www.redbus.in/train-tickets/premium-tatkal-reservation"
@@ -11,7 +11,7 @@ Feature: Railway Information, Premium Tatkal, Railway Stations & Tatkal Booking 
     Then a validation popup stating "Source and destination cannot be same" should be displayed
     But the browser navigates to the search results page displaying "No Trains found"
 
-  @Negative @RailwayInfo @TC02
+  @Negative @RailwayInfo @142
   Scenario: TC02 - Premium Tatkal search without selecting the checkbox navigates to results page
     Given the user navigates to "https://www.redbus.in/railways" and scrolls to "redRail is featured on"
     When the user expands "Railway Information" dropdown and clicks "Premium Tatkal" to open "https://www.redbus.in/train-tickets/premium-tatkal-reservation"
@@ -19,21 +19,21 @@ Feature: Railway Information, Premium Tatkal, Railway Stations & Tatkal Booking 
     Then a validation popup prompting to select the checkbox should be displayed
     But the browser navigates directly to the train search results page without showing a popup
 
-  @Positive @RailwayInfo @TC03
+  @Positive @RailwayInfo @143
   Scenario: TC03 - Verify train availability for Patna Junction from Railway Stations
     Given the user navigates to "https://www.redbus.in/railways" and scrolls to "Railway Stations"
     When the user expands "Railway Stations" dropdown and clicks "Patna Junction" to open "https://www.redbus.in/trains/stations/patna-junction-pnbe"
     And the user clicks "Show availability" for train "12365" and selects date "16" from the calendar
     Then the train results page for "PNBE" to "RNC" should open and display available trains
 
-  @Positive @RailwayInfo @TC04
+  @Positive @RailwayInfo @144
   Scenario: TC04 - Verify train availability for Howrah Junction from Railway Stations
     Given the user navigates to "https://www.redbus.in/railways" and scrolls to "Railway Stations"
     When the user expands "Railway Stations" dropdown and clicks "Howrah Junction" to open "https://www.redbus.in/trains/stations/howrah-junction-hwh"
     And the user clicks "Show availability" for train "12863" and selects date "17" from the calendar
     Then the train results page for "HWH" to "YPR" should open and display available trains
 
-  @DataDriven @RailwayInfo @TC05
+  @DataDriven @RailwayInfo @145
   Scenario: TC05 - Data-driven Tatkal Ticket Booking search across 3 routes from JSON
     Given the user navigates to "https://www.redbus.in/railways" and scrolls to "Railway Information"
     When the user expands "Railway Information" dropdown, clicks "Tatkal Ticket Booking" to open "https://www.redbus.in/train-tickets/tatkal-reservation", and searches trains using JSON data for the following routes:
