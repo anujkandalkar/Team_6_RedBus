@@ -1,12 +1,10 @@
 const assert = require('node:assert/strict');
 const path = require('path');
 const XLSX = require('xlsx');
-const { Given, When, Then, setDefaultTimeout } = require('@cucumber/cucumber');
+const { When, Then } = require('@cucumber/cucumber');
 const { TrainSearchActions } = require('../../../tests/PageAction/trains/TrainSearchActions');
 const { loadParameterizedRows } = require('../../../utils/excelReader');
 const { readExcelSheet } = require('../../../tests/BaseClass/excelReader');
-
-setDefaultTimeout(120 * 1000);
 
 function getHomePage(world) {
   if (!world.trainSearchActions || world.trainSearchActions.page !== world.page) {
@@ -20,58 +18,6 @@ function recordCase(world, id) {
   world.completedCases.push(id);
 }
 
-Given('the RedBus website {string} is open', async function (url) {
-  await getHomePage(this).openWebsite(url);
-});
-
-When('the user navigates to the Trains booking section', async function () {
-  await getHomePage(this).navigateToTrains();
-});
-
-When('the user enters {string} in the From station field', async function (fromCity) {
-  await getHomePage(this).enterStation(fromCity, 'From');
-});
-
-When('the user enters {string} in the To station field', async function (toCity) {
-  await getHomePage(this).enterStation(toCity, 'To');
-});
-
-When('the user selects the journey date {string}', async function (dateStr) {
-  await getHomePage(this).selectJourneyDate(dateStr);
-});
-
-When('the user clicks on the Search button', async function () {
-  await getHomePage(this).clickSearchTrains();
-});
-
-Then('available trains should be displayed for {string} to {string} on {string}', async function (fromCity, toCity, dateStr) {
-  await getHomePage(this).verifySearchResultsAndCapture(fromCity, toCity, dateStr);
-});
-
-Then('the search should not proceed and an error message should appear', async function () {
-  await getHomePage(this).verifySameStationErrorAndCapture();
-});
-
-When('I scroll down to the Exciting offers and discounts section', async function () {
-  await getHomePage(this).scrollToOffersSection();
-});
-
-Then('the expired offer {string} valid till {string} should not be displayed', async function (offerCode, validTillText) {
-  await getHomePage(this).verifyExpiredOfferNotDisplayed(offerCode, validTillText);
-});
-
-When('the user opens the Date of Journey calendar', async function () {
-  await getHomePage(this).openJourneyCalendar();
-});
-
-When('the user selects a future date beyond 60 days from the calendar', async function () {
-  await getHomePage(this).selectFutureDateBeyond60Days();
-});
-
-Then('dates beyond {int} days from today should be disabled before searching', async function (daysLimit) {
-  await getHomePage(this).verifyBeyond60DaysDisabled(daysLimit);
-});
-
 When('the user executes parameterized rows for {string} from Excel', async function (testCaseId) {
   const homePage = getHomePage(this);
   const rows = loadParameterizedRows(testCaseId);
@@ -80,6 +26,7 @@ When('the user executes parameterized rows for {string} from Excel', async funct
 
   for (const row of rows) {
     await homePage.navigateToTrains();
+
     if (testCaseId === 'TC_01') {
       await homePage.enterStation(row.FromStation, 'From');
       await homePage.enterStation(row.ToStation, 'To');
@@ -105,8 +52,35 @@ When('the user executes parameterized rows for {string} from Excel', async funct
     } else if (testCaseId === 'TC_33') {
       await homePage.scrollToOffersSection();
       await homePage.verifyExpiredOfferNotDisplayed(row.OfferCode, row.ValidTill);
+    } else if (['TC_04', 'TC_05', 'TC_06', 'TC_07', 'TC_10_INV'].includes(testCaseId)) {
+      await homePage.enterStation(row.FromStation, 'From');
+      await homePage.enterStation(row.ToStation, 'To');
+      if (row.Mode === 'Swap') await homePage.swapSourceAndDestination();
+      else if (row.Mode === 'Tomorrow' || row.Mode === 'Day After') await homePage.selectQuickDateOption(row.Mode);
+      else if (row.Mode === 'Suggestion') await homePage.selectStationFromSuggestionList(row.FromStation, 'Pune');
+      await homePage.clickSearchTrains();
+    } else if (['TC_11', 'TC_12', 'TC_14', 'TC_15', 'TC_19'].includes(testCaseId)) {
+      await homePage.enterStation(row.FromStation, 'From');
+      await homePage.enterStation(row.ToStation, 'To');
+      await homePage.clickSearchTrains();
+      const defaults = {
+        TC_11: 'HeaderCount',
+        TC_12: 'CardDetails',
+        TC_14: 'AC 3 Tier (3A)',
+        TC_15: 'Ladies quota',
+        TC_19: 'Duration',
+      };
+      const opt = (row.Option && String(row.Option).trim()) || defaults[testCaseId];
+      if (opt === 'HeaderCount') await homePage.verifyResultsHeadingDateAndCount();
+      else if (opt === 'CardDetails') await homePage.verifyTrainCardDetailsVisible();
+      else await homePage.selectFilterOrSortOption(opt);
+    } else if (['TC_21', 'TC_24', 'TC_25', 'TC_27', 'TC_29'].includes(testCaseId)) {
+      await homePage.verifyRailwayToolOrCheckInput(row.ToolName, row.InputValue || '');
+    } else if (['TC_36', 'TC_41', 'TC_46', 'TC_48', 'TC_49'].includes(testCaseId)) {
+      await homePage.verifyTrainPageSectionOrLink(row.TargetLabel);
     }
-    this.executedParamRows.push(row.ParamID);
+
+    this.executedParamRows.push(row.ParamID || testCaseId);
   }
 });
 
@@ -133,9 +107,8 @@ When('the user searches trains using the following data table:', async function 
 
 When('the user validates same station search using the following data table:', async function (dataTable) {
   const homePage = getHomePage(this);
-  const rows = dataTable.hashes();
   this.executedDataTableRows = [];
-  for (const row of rows) {
+  for (const row of dataTable.hashes()) {
     await homePage.navigateToTrains();
     await homePage.enterStation(row.FromStation, 'From');
     await homePage.enterStation(row.ToStation, 'To');
@@ -162,19 +135,23 @@ When('the user validates missing destination search using the following data tab
   }
 });
 
-When('the user validates 60-day booking limit using the following data table:', async function (dataTable) {
-  const homePage = getHomePage(this);
-  this.executedDataTableRows = [];
-  for (const row of dataTable.hashes()) {
-    await homePage.navigateToTrains();
-    await homePage.enterStation(row.FromStation, 'From');
-    await homePage.enterStation(row.ToStation, 'To');
-    await homePage.openJourneyCalendar();
-    await homePage.selectFutureDateBeyond60Days();
-    await homePage.verifyBeyond60DaysDisabled(Number(row.DaysLimit));
-    this.executedDataTableRows.push(row);
+When(
+  'the user validates 60-day booking limit using the following data table:',
+  { timeout: 180 * 1000 },
+  async function (dataTable) {
+    const homePage = getHomePage(this);
+    this.executedDataTableRows = [];
+    for (const row of dataTable.hashes()) {
+      await homePage.navigateToTrains();
+      await homePage.enterStation(row.FromStation, 'From');
+      await homePage.enterStation(row.ToStation, 'To');
+      await homePage.openJourneyCalendar();
+      await homePage.selectFutureDateBeyond60Days();
+      await homePage.verifyBeyond60DaysDisabled(Number(row.DaysLimit));
+      this.executedDataTableRows.push(row);
+    }
   }
-});
+);
 
 When('the user validates expired offers using the following data table:', async function (dataTable) {
   const homePage = getHomePage(this);
@@ -271,6 +248,22 @@ When('the user runs TS_TRAIN_005 cases from data table:', async function (dataTa
     await hp.verifyTrainPageSectionOrLink(row.TargetLabel);
     recordCase(this, row.CaseID);
   }
+});
+
+Then('all TS_TRAIN_002 data table rows should be verified', async function () {
+  assert.ok(this.completedCases && this.completedCases.length === 5, 'Expected 5 rows for TS_TRAIN_002');
+});
+
+Then('all TS_TRAIN_003 data table rows should be verified', async function () {
+  assert.ok(this.completedCases && this.completedCases.length === 5, 'Expected 5 rows for TS_TRAIN_003');
+});
+
+Then('all TS_TRAIN_004 data table rows should be verified', async function () {
+  assert.ok(this.completedCases && this.completedCases.length === 5, 'Expected 5 rows for TS_TRAIN_004');
+});
+
+Then('all TS_TRAIN_005 data table rows should be verified', async function () {
+  assert.ok(this.completedCases && this.completedCases.length === 5, 'Expected 5 rows for TS_TRAIN_005');
 });
 
 Then('executing train search from Excel cells in the data table should validate results', async function (dataTable) {
