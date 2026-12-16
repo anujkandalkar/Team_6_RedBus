@@ -1,0 +1,55 @@
+{
+  "search": {
+    "city": "Mumbai"
+  },
+  "dates": {
+    "checkInOffset": 3,
+    "stayLength": 1
+  },
+  "guests": {
+    "rooms": 2,
+    "adults": 3
+  },
+  "dataDrivenLocations": [
+    {
+      "city": "Mumbai",
+      "expectedCity": "Mumbai"
+    },
+    {
+      "city": "Delhi",
+      "expectedCity": "Delhi"
+    },
+    {
+      "city": "Bangalore",
+      "expectedCity": "Bangalore"
+    },
+    {
+      "city": "Goa",
+      "expectedCity": "Goa"
+    },
+    {
+      "city": "Kolkata",
+      "expectedCity": "Kolkata"
+    },
+    {
+      "city": "Chennai",
+      "expectedCity": "Chennai"
+    },
+    {
+      "city": "Hyderabad",
+      "expectedCity": "Hyderabad"
+    },
+    {
+      "city": "Pune",
+      "expectedCity": "Pune"
+    },
+    {
+      "city": "Jaipur",
+      "expectedCity": "Jaipur"
+    },
+    {
+      "city": "Ahmedabad",
+      "expectedCity": "Ahmedabad"
+    }
+  ]
+}
