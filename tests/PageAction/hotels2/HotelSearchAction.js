@@ -5,6 +5,16 @@ const HotelSearchPageObject = require('../../PageObject/hotels2/HotelSearchPageO
 class HotelSearchAction {
   constructor(basePage) {
     this.base = basePage;
+    if (!this.base.getAttribute) {
+      this.base.getAttribute = (locator, name) => locator.first().getAttribute(name);
+    }
+    if (!this.base.getText) {
+      this.base.getText = async (locator) => (await locator.first().textContent())?.trim() || '';
+    }
+    if (!this.base.isVisible) {
+      this.base.isVisible = (locator, timeout = 3000) =>
+        locator.first().isVisible({ timeout }).catch(() => false);
+    }
     this.hotelPO = new HotelSearchPageObject(basePage.page);
   }
 

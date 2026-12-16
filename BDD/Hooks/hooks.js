@@ -18,7 +18,7 @@ if (!browserType) {
   throw new Error(`Unsupported BROWSER "${browserName}"`);
 }
 
-setDefaultTimeout(60 * 1000);
+setDefaultTimeout(10 * 1000);
 
 function sanitizeName(value, maxLength = 80) {
   return (value || 'unknown')
