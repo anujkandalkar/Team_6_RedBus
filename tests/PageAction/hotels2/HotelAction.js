@@ -15,6 +15,34 @@ class HotelAction {
     this.selectedHotelName = null;
   }
 
+  openRedBusHome(...args) {
+    return this.searchAction.openRedBusHome(...args);
+  }
+
+  openHotelsHome(...args) {
+    return this.searchAction.openHotelsHome(...args);
+  }
+
+  openHotelsFromHome(...args) {
+    return this.searchAction.openHotelsFromHome(...args);
+  }
+
+  searchHotelsForCity(...args) {
+    return this.searchAction.searchHotelsForCity(...args);
+  }
+
+  verifyHotelResults(...args) {
+    return this.searchAction.verifyHotelResults(...args);
+  }
+
+  selectCheckInDate(...args) {
+    return this.searchAction.selectCheckInDate(...args);
+  }
+
+  verifyEarlierDateRestartsCheckIn(...args) {
+    return this.searchAction.verifyEarlierDateRestartsCheckIn(...args);
+  }
+
   async searchHotels(city) {
     return this.searchAction.searchHotelsForCity(city);
   }

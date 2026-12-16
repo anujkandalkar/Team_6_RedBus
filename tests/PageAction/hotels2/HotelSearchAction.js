@@ -30,7 +30,7 @@ class HotelSearchAction {
     const suggestion = this.hotelPO.citySuggestion(city);
     await this.base.waitForVisible(suggestion, 10000);
     await this.base.clickLocator(suggestion);
-    await this.base.pause(300);
+    await this.base.page.waitForTimeout(300);
 
     const selectedLocation = await this.base.getAttribute(
       this.hotelPO.locationSelector,
