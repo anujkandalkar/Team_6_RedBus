@@ -9,6 +9,7 @@ module.exports = {
     format: [
       'progress-bar',
       `html:reports/cucumber-${process.env.BROWSER || 'chromium'}-report.html`,
+      './utils/cucumberExtentFormatter.js',
     ],
   },
 };
