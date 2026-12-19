@@ -1,30 +1,45 @@
-# Team 6 — redBus Automation Framework
+# Team 6 — redBus End-to-End Automation Framework
 
-End-to-end **BDD (Cucumber.js)** and **TDD (`@playwright/test`)** test automation framework for **redBus (`https://www.redbus.in`)** covering **Buses, Hotels, Hotels2, Railways, and Trains**, built using JavaScript and the Page Object Model (POM).
+A unified **BDD (Cucumber.js)** and **TDD (`@playwright/test`)** automation framework for **[redBus](https://www.redbus.in)**, built with JavaScript and the **Page Object Model (POM)**. The suite covers **5 core modules** (**Buses**, **Hotels**, **Hotels2**, **Railways**, and **Trains**) with **25 BDD feature files (166 scenarios)** and **27 TDD Playwright specs (438 cross-browser tests)**.
 
 ---
 
-## Quick Report Shortcuts
+## Quick Access — Reports & Test Documentation
 
-### Committed Extent Reports (`extent-report/`)
+### 1. Extent HTML Dashboards (`extent-report/`)
 
-| Report | Direct Shortcut | Open via PowerShell |
+| Scope | Clickable Shortcut | PowerShell Quick Open |
 | :--- | :--- | :--- |
 | **All Modules (Common)** | [extent-report/common/ExtentReport.html](extent-report/common/ExtentReport.html) | `Start-Process extent-report\common\ExtentReport.html` |
 | **Failed Scenarios Only** | [extent-report/failed/ExtentReport_failed.html](extent-report/failed/ExtentReport_failed.html) | `Start-Process extent-report\failed\ExtentReport_failed.html` |
-| **Buses** | [extent-report/buses/ExtentReport_buses.html](extent-report/buses/ExtentReport_buses.html) | `Start-Process extent-report\buses\ExtentReport_buses.html` |
-| **Hotels** | [extent-report/hotels/ExtentReport_hotels.html](extent-report/hotels/ExtentReport_hotels.html) | `Start-Process extent-report\hotels\ExtentReport_hotels.html` |
-| **Hotels2** | [extent-report/hotels2/ExtentReport_hotels2.html](extent-report/hotels2/ExtentReport_hotels2.html) | `Start-Process extent-report\hotels2\ExtentReport_hotels2.html` |
-| **Railways** | [extent-report/railways/ExtentReport_railways.html](extent-report/railways/ExtentReport_railways.html) | `Start-Process extent-report\railways\ExtentReport_railways.html` |
-| **Trains** | [extent-report/trains/ExtentReport_trains.html](extent-report/trains/ExtentReport_trains.html) | `Start-Process extent-report\trains\ExtentReport_trains.html` |
+| **Buses Module** | [extent-report/buses/ExtentReport_buses.html](extent-report/buses/ExtentReport_buses.html) | `Start-Process extent-report\buses\ExtentReport_buses.html` |
+| **Hotels Module** | [extent-report/hotels/ExtentReport_hotels.html](extent-report/hotels/ExtentReport_hotels.html) | `Start-Process extent-report\hotels\ExtentReport_hotels.html` |
+| **Hotels2 Module** | [extent-report/hotels2/ExtentReport_hotels2.html](extent-report/hotels2/ExtentReport_hotels2.html) | `Start-Process extent-report\hotels2\ExtentReport_hotels2.html` |
+| **Railways Module** | [extent-report/railways/ExtentReport_railways.html](extent-report/railways/ExtentReport_railways.html) | `Start-Process extent-report\railways\ExtentReport_railways.html` |
+| **Trains Module** | [extent-report/trains/ExtentReport_trains.html](extent-report/trains/ExtentReport_trains.html) | `Start-Process extent-report\trains\ExtentReport_trains.html` |
 | **Failure Screenshots** | [extent-report/screenshots/](extent-report/screenshots/) | `Start-Process extent-report\screenshots` |
 
-### Latest Local Run Reports (`reports/` & `playwright-report/`)
+### 2. Local Run Reports & Manual Test Artifacts
 
-- **Extent Report (Latest Run):** [reports/extent-report/common/ExtentReport.html](reports/extent-report/common/ExtentReport.html) (`Start-Process reports\extent-report\common\ExtentReport.html`)
-- **Cucumber HTML Report:** `reports/cucumber-<browser>-report.html` (e.g. `Start-Process reports\cucumber-chromium-report.html`)
-- **Scenario Screenshots & Videos:** `reports/<browser>/<feature>/<scenario>/screenshots/` and `videos/`
+- **Latest Local Extent Report:** [reports/extent-report/common/ExtentReport.html](reports/extent-report/common/ExtentReport.html) (`Start-Process reports\extent-report\common\ExtentReport.html`)
+- **Cucumber HTML Report:** `reports/cucumber-<browser>-report.html` (`Start-Process reports\cucumber-chromium-report.html`)
+- **Scenario Videos & Step Screenshots:** `reports/<browser>/<feature>/<scenario>/`
 - **Playwright HTML Report:** `npx playwright show-report`
+- **Manual Test Cases, RTM, Defects & Summary Workbook:** [Team6_redbus_TestCase.xlsx](Team6_redbus_TestCase.xlsx)
+
+---
+
+## Tech Stack & Key Features
+
+| Area | Implementation |
+| :--- | :--- |
+| **BDD Runner** | `@cucumber/cucumber` (`v13.3.0`) with Gherkin `.feature` files |
+| **TDD & Browser Engine** | `@playwright/test` (`v1.66.0`) across **Chromium**, **Firefox**, and **WebKit** |
+| **Design Pattern** | Page Object Model (`PageObject` locators + `PageAction` flows + `BasePage` wrappers) |
+| **Data-Driven Testing** | CSV, Excel (`xlsx`), JSON, and Gherkin `DataTable` / `Scenario Outline` |
+| **Reporting** | Custom Extent HTML dashboards (`common`, `module`, `failed`), Cucumber HTML, Playwright HTML |
+| **Artifact Hygiene** | Non-repeating reports and automatic cleanup of prior scenario screenshots/videos on re-run |
+| **Timeout Strategy** | `COMMON_TIMEOUT = 90000` (90s) for actions/assertions/navigation; `180s` per step/test (proceeds immediately when ready) |
 
 ---
 
@@ -34,41 +49,41 @@ End-to-end **BDD (Cucumber.js)** and **TDD (`@playwright/test`)** test automatio
 Team_6_RedBus/
 ├── BDD/
 │   ├── features/
-│   │   ├── buses/                        # 5 feature files (BusSearch, SeatBooking, BoardingAndDropping, PassengerDetails, BookingSummaryPayment)
-│   │   ├── hotels/                       # 7 feature files (tc12–tc22 including CSV & Excel data-driven)
-│   │   ├── hotels2/                      # 5 feature files (hotelSearch, hotelFilters, hotelDetails, hotelGuests, hotelBooking)
-│   │   ├── railways/                     # 5 feature files (careers, irctcAadhaarLink, orderFood, railMadad, railway_information)
-│   │   └── trains/                       # 3 feature files (trainSearch_datatable, trainSearch_excel, trainSearch_functional)
+│   │   ├── buses/                  # 5 features (Search, SeatBooking, BoardingAndDropping, PassengerDetails, Payment)
+│   │   ├── hotels/                 # 7 features (tc12–tc22, CSV & Excel data-driven)
+│   │   ├── hotels2/                # 5 features (Search, Filters, Details, Guests, Booking)
+│   │   ├── railways/               # 5 features (Careers, IRCTC Aadhaar, Order Food, Rail Madad, Railway Info)
+│   │   └── trains/                 # 3 features (DataTable, Excel, Functional)
 │   ├── Hooks/
-│   │   └── hooks.js                      # Browser lifecycle, COMMON_TIMEOUT (90s), step screenshots & video recording
-│   └── StepDefinitions/                  # Step definitions for buses, hotels, hotels2, railways, trains
-├── extent-report/                        # Committed Extent HTML reports & failure screenshots
-├── test-data/                            # CSV, Excel (.xlsx), and JSON test data per module
+│   │   └── hooks.js                # Browser setup, 90s COMMON_TIMEOUT, step screenshots & video recording
+│   └── StepDefinitions/            # Step definitions organized by module
+├── extent-report/                  # Committed Extent HTML dashboards & failure screenshots
+├── test-data/                      # CSV, Excel (.xlsx), and JSON datasets per module
 ├── tests/
-│   ├── BaseClass/
-│   │   ├── BasePage.js                   # Shared Playwright wrappers with COMMON_TIMEOUT (90s)
-│   │   ├── csvReader.js
-│   │   └── excelReader.js
-│   ├── PageObject/                       # Locators per module (buses, hotels, hotels2, railways, trains)
-│   ├── PageAction/                       # Business flows & Playwright assertions per module
-│   └── TestScript/                       # 27 TDD @playwright/test specs across all 5 modules
+│   ├── BaseClass/                  # BasePage.js (90s COMMON_TIMEOUT), csvReader.js, excelReader.js
+│   ├── PageObject/                 # Module-wise Playwright locators
+│   ├── PageAction/                 # Module-wise business actions & assertions
+│   └── TestScript/                 # 27 TDD Playwright spec files across all 5 modules
 ├── utils/
-│   ├── cucumberExtentFormatter.js        # Cucumber Extent HTML formatter
-│   ├── extentReport.js                   # Playwright Extent HTML reporter
-│   └── run-cucumber.js                   # Multi-browser Cucumber runner (chromium, firefox, webkit, all)
-├── cucumber.js                           # Cucumber configuration
-├── playwright.config.js                  # Playwright Test configuration
-└── package.json                          # All, module-wise, and feature-file-wise npm scripts
+│   ├── cucumberExtentFormatter.js  # Cucumber Extent HTML formatter
+│   ├── extentReport.js             # Playwright Extent HTML reporter
+│   └── run-cucumber.js             # Multi-browser Cucumber CLI runner
+├── Team6_redbus_TestCase.xlsx      # Master manual test cases, RTM, Defect Report & Execution Summary
+├── cucumber.js                     # Cucumber configuration
+├── playwright.config.js            # Playwright Test configuration
+└── package.json                    # Unified npm scripts (all, module-wise, feature-wise)
 ```
 
 ---
 
-## Prerequisites
+## Getting Started
 
-- **Node.js** (v18+ recommended)
-- **Google Chrome** (configured for `chromium` channel in `playwright.config.js` and `BDD/Hooks/hooks.js`)
+### Prerequisites
 
-Install dependencies:
+- **Node.js** v18 or higher
+- **Google Chrome** (used by default for `chromium` runs)
+
+### Installation
 
 ```powershell
 npm install
@@ -77,18 +92,18 @@ npx playwright install
 
 ---
 
-## Running Tests
+## Test Execution Guide
 
-### 1. Run All Tests
+### Run All Suites
 
 ```powershell
-npm run test:all            # Runs all BDD (chromium) + all TDD (chromium, firefox, webkit)
-npm run test:bdd            # Runs all 25 BDD feature files (166 scenarios) on chromium
-npm run test:bdd:all        # Runs all BDD feature files across chromium, firefox, and webkit
-npm run test:tdd            # Runs all 27 TDD spec files across chromium, firefox, and webkit
+npm run test:all        # All BDD (Chromium) + all TDD (Chromium, Firefox, WebKit)
+npm run test:bdd        # All 25 BDD feature files (166 scenarios) on Chromium
+npm run test:bdd:all    # All 25 BDD feature files across Chromium, Firefox, and WebKit
+npm run test:tdd        # All 27 TDD spec files across Chromium, Firefox, and WebKit
 ```
 
-### 2. Run Module-Wise (BDD)
+### Run by Module (BDD)
 
 ```powershell
 npm run test:buses
@@ -98,15 +113,18 @@ npm run test:railways
 npm run test:trains
 ```
 
-### 3. Run Feature-File-Wise (BDD)
+### Run by Feature File (BDD)
 
-- **Buses:**
+<details>
+<summary>Expand all 25 feature-file-wise npm scripts</summary>
+
+- **Buses**
   - `npm run test:buses:busSearch`
   - `npm run test:buses:seatBooking`
   - `npm run test:buses:boardingAndDropping`
   - `npm run test:buses:passengerDetails`
   - `npm run test:buses:bookingSummaryPayment`
-- **Hotels:**
+- **Hotels**
   - `npm run test:hotels:tc12_to_tc16`
   - `npm run test:hotels:tc17_csv`
   - `npm run test:hotels:tc18_positive`
@@ -114,34 +132,33 @@ npm run test:trains
   - `npm run test:hotels:tc20_static`
   - `npm run test:hotels:tc21_parameterized`
   - `npm run test:hotels:tc22_excel`
-- **Hotels2:**
+- **Hotels2**
   - `npm run test:hotels2:hotelSearch`
   - `npm run test:hotels2:hotelFilters`
   - `npm run test:hotels2:hotelDetails`
   - `npm run test:hotels2:hotelGuests`
   - `npm run test:hotels2:hotelBooking`
-- **Railways:**
+- **Railways**
   - `npm run test:railways:careers`
   - `npm run test:railways:irctcAadhaar`
   - `npm run test:railways:orderFood`
   - `npm run test:railways:railMadad`
   - `npm run test:railways:railwayInfo`
-- **Trains:**
+- **Trains**
   - `npm run test:trains:datatable`
   - `npm run test:trains:excel`
   - `npm run test:trains:functional`
 
-### 4. Run TDD by Browser
+</details>
+
+### Run by Browser
 
 ```powershell
+npm run test:bdd:chromium
+npm run test:bdd:firefox
+npm run test:bdd:webkit
+
 npm run test:tdd:chromium
 npm run test:tdd:firefox
 npm run test:tdd:webkit
 ```
-
----
-
-## Timeout & Artifact Behavior
-
-- **Common Timeouts:** `COMMON_TIMEOUT = 90000` (90s) for page actions, assertions, and navigation in [BasePage.js](tests/BaseClass/BasePage.js), [hooks.js](BDD/Hooks/hooks.js), and [playwright.config.js](playwright.config.js), with `180 * 1000` (180s) for Cucumber steps and Playwright tests. Execution proceeds immediately as soon as elements/pages are ready.
-- **No Repeating Artifacts:** Re-running a scenario replaces its prior screenshots/videos under `reports/<browser>/<feature>/<scenario>/` and updates the single Extent HTML reports in-place.
