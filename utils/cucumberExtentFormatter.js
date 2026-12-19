@@ -40,7 +40,7 @@ class CucumberExtentFormatter extends Formatter {
     this.reportPrefix = `ExtentReport_BDD_${this.browserName}`;
     this.startTime = new Date();
     this.runTimestamps = ExtentReport.formatTimestamps(this.startTime);
-    this.screenshotDir = path.join(this.outputDir, 'screenshots', this.runTimestamps.fileStamp);
+    this.screenshotDir = path.join(this.outputDir, 'screenshots');
     this.htmlBuilder = new ExtentReport({
       projectName: this.projectName,
       suiteName: this.suiteName,
@@ -62,7 +62,7 @@ class CucumberExtentFormatter extends Formatter {
   onTestRunStarted() {
     this.startTime = new Date();
     this.runTimestamps = ExtentReport.formatTimestamps(this.startTime);
-    this.screenshotDir = path.join(this.outputDir, 'screenshots', this.runTimestamps.fileStamp);
+    this.screenshotDir = path.join(this.outputDir, 'screenshots');
     this.htmlBuilder.startTime = this.startTime;
     this.htmlBuilder.runTimestamps = this.runTimestamps;
     this.htmlBuilder.screenshotDir = this.screenshotDir;
@@ -128,7 +128,7 @@ class CucumberExtentFormatter extends Formatter {
           : [stepImageBuffers[stepImageBuffers.length - 1]];
 
       selected.forEach((img, idx) => {
-        const fileName = `${ExtentReport.sanitizeFileName(pickle?.name || 'scenario')}_${this.browserName}_${this.htmlBuilder.tests.length + 1}_${idx + 1}${img.ext}`;
+        const fileName = `${ExtentReport.sanitizeFileName(pickle?.name || 'scenario')}_${this.browserName}_${idx + 1}${img.ext}`;
         const destPath = path.join(this.screenshotDir, fileName);
         try {
           fs.mkdirSync(this.screenshotDir, { recursive: true });

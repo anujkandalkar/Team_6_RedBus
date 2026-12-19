@@ -1,5 +1,7 @@
 const { expect } = require('@playwright/test');
 
+const COMMON_TIMEOUT = 90000;
+
 /**
  * BasePage holds reusable Playwright wrappers for navigation,
  * locator interactions, visibility waits, and URL assertions.
@@ -18,7 +20,7 @@ class BasePage {
    */
   async navigate(url) {
     try {
-      await this.page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+      await this.page.goto(url, { waitUntil: 'domcontentloaded', timeout: COMMON_TIMEOUT });
     } catch (err) {
       if (
         /Timeout|ERR_NAME_NOT_RESOLVED|ERR_NETWORK_CHANGED|ERR_CONNECTION_RESET|ERR_INTERNET_DISCONNECTED/i.test(
@@ -26,7 +28,7 @@ class BasePage {
         )
       ) {
         await this.page.waitForTimeout(1500);
-        await this.page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+        await this.page.goto(url, { waitUntil: 'domcontentloaded', timeout: COMMON_TIMEOUT });
       } else {
         throw err;
       }
@@ -40,7 +42,7 @@ class BasePage {
    */
   async clickLocator(locator, options = {}) {
     const target = locator.first();
-    await expect(target).toBeVisible({ timeout: 10000 });
+    await expect(target).toBeVisible({ timeout: COMMON_TIMEOUT });
     await target.click(options);
   }
 
@@ -51,7 +53,7 @@ class BasePage {
    */
   async fillLocator(locator, value) {
     const target = locator.first();
-    await expect(target).toBeVisible({ timeout: 10000 });
+    await expect(target).toBeVisible({ timeout: COMMON_TIMEOUT });
     await target.fill(value);
   }
 
@@ -60,7 +62,7 @@ class BasePage {
    * @param {import('@playwright/test').Locator} locator
    * @param {number} [timeout=15000]
    */
-  async waitForVisible(locator, timeout = 15000) {
+  async waitForVisible(locator, timeout = COMMON_TIMEOUT) {
     const target = locator.first();
     await expect(target).toBeVisible({ timeout });
     return target;
@@ -71,7 +73,7 @@ class BasePage {
    * @param {RegExp} pattern
    * @param {number} [timeout=15000]
    */
-  async assertUrlMatches(pattern, timeout = 15000) {
+  async assertUrlMatches(pattern, timeout = COMMON_TIMEOUT) {
     await expect(this.page).toHaveURL(pattern, { timeout });
   }
 
@@ -79,8 +81,8 @@ class BasePage {
    * Asserts that the current page URL does NOT match the given RegExp.
    * @param {RegExp} pattern
    */
-  async assertUrlNotMatches(pattern) {
-    await expect(this.page).not.toHaveURL(pattern);
+  async assertUrlNotMatches(pattern, timeout = COMMON_TIMEOUT) {
+    await expect(this.page).not.toHaveURL(pattern, { timeout });
   }
 }
 

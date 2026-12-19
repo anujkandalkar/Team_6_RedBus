@@ -124,7 +124,7 @@ class ExtentReport {
     );
     this.startTime = new Date();
     this.runTimestamps = formatTimestamps(this.startTime);
-    this.screenshotDir = path.join(this.outputDir, 'screenshots', this.runTimestamps.fileStamp);
+    this.screenshotDir = path.join(this.outputDir, 'screenshots');
     this.tests = [];
     this.browsers = new Set();
   }
@@ -132,7 +132,7 @@ class ExtentReport {
   onBegin(config) {
     this.startTime = new Date();
     this.runTimestamps = formatTimestamps(this.startTime);
-    this.screenshotDir = path.join(this.outputDir, 'screenshots', this.runTimestamps.fileStamp);
+    this.screenshotDir = path.join(this.outputDir, 'screenshots');
     fs.mkdirSync(this.outputDir, { recursive: true });
     fs.mkdirSync(path.join(this.outputDir, 'common'), { recursive: true });
     fs.mkdirSync(path.join(this.outputDir, 'failed'), { recursive: true });
@@ -183,7 +183,7 @@ class ExtentReport {
 
     screenshotAttachments.forEach((att, idx) => {
       const ext = att.contentType === 'image/jpeg' ? '.jpg' : '.png';
-      const fileName = `${sanitizeFileName(test.title)}_${browserName}_${this.tests.length + 1}_${idx + 1}${ext}`;
+      const fileName = `${sanitizeFileName(test.title)}_${browserName}_${idx + 1}${ext}`;
       const destPath = path.join(this.screenshotDir, fileName);
 
       try {

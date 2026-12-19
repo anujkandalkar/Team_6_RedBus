@@ -116,7 +116,7 @@ class RailwayInfoPage extends BasePage {
     this.calendarDateCell = (day) =>
       page
         .locator(
-          `xpath=//div[contains(@class,'calwid') or contains(@class,'calendar') or contains(@class,'date') or @role='dialog']//*[normalize-space(.)='${day}' and not(contains(@class,'disabled'))]`
+          `xpath=//div[contains(@class,'calwid') or contains(@class,'calendar') or contains(@class,'date') or @role='dialog']//*[normalize-space(.)='${day}' and not(contains(@class,'disabled')) and not(contains(@class,'past-day'))]`
         )
         .filter({ visible: true })
         .first();

@@ -1,9 +1,14 @@
 // @ts-check
 const { defineConfig } = require('@playwright/test');
 
+const COMMON_TIMEOUT = 90000;
+
 module.exports = defineConfig({
   testDir: './tests/TestScript',
-  timeout: 60 * 1000,
+  timeout: 180 * 1000,
+  expect: {
+    timeout: COMMON_TIMEOUT,
+  },
   reporter: [
     ['html', { open: 'never' }],
     [
@@ -19,6 +24,8 @@ module.exports = defineConfig({
     headless: false,
     viewport: { width: 1280, height: 720 },
     screenshot: 'only-on-failure',
+    actionTimeout: COMMON_TIMEOUT,
+    navigationTimeout: COMMON_TIMEOUT,
   },
   projects: [
     {

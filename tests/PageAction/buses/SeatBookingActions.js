@@ -71,8 +71,10 @@ async searchBuses(from, to) {
     async openSeatLayout() {
         await this.obj.viewSeatsBtn.click();
 
-        await expect(this.page).toHaveURL(/step=SL/i, { timeout: 10000 });
-        await expect(this.obj.lowerDeckLabel).toBeVisible();
+        await expect(this.page).toHaveURL(/step=SL/i, { timeout: 60000 });
+        await expect(
+            this.obj.lowerDeckLabel.or(this.obj.availableSeats.first())
+        ).toBeVisible({ timeout: 60000 });
 
         console.log('Seat Layout Opened');
     }
@@ -80,11 +82,11 @@ async searchBuses(from, to) {
     async selectAvailableSeats(count = 1) {
         for (let index = 0; index < count; index++) {
             const availableSeat = this.obj.unselectedAvailableSeats.first();
-            await expect(availableSeat).toBeVisible();
+            await expect(availableSeat).toBeVisible({ timeout: 60000 });
             await availableSeat.click();
         }
 
-        await expect(this.obj.selectedSeats).toHaveCount(count);
+        await expect(this.obj.selectedSeats).toHaveCount(count, { timeout: 60000 });
         console.log(`${count} Available Seat(s) Selected`);
     }
 

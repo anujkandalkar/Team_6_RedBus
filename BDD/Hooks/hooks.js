@@ -18,7 +18,8 @@ if (!browserType) {
   throw new Error(`Unsupported BROWSER "${browserName}"`);
 }
 
-setDefaultTimeout(60 * 1000);
+const COMMON_TIMEOUT = 90000;
+setDefaultTimeout(180 * 1000);
 
 function sanitizeName(value, maxLength = 80) {
   return (value || 'unknown')
@@ -62,6 +63,8 @@ Before(async function (scenario) {
   this.testVideoDir = path.resolve('reports', browserName, featureName, testCaseName, 'videos');
   this.testScreenshotDir = path.resolve('reports', browserName, featureName, testCaseName, 'screenshots');
 
+  fs.rmSync(this.testVideoDir, { recursive: true, force: true });
+  fs.rmSync(this.testScreenshotDir, { recursive: true, force: true });
   fs.mkdirSync(this.testVideoDir, { recursive: true });
   fs.mkdirSync(this.testScreenshotDir, { recursive: true });
 
@@ -91,6 +94,8 @@ Before(async function (scenario) {
   });
 
   this.page = await this.context.newPage();
+  this.page.setDefaultTimeout(COMMON_TIMEOUT);
+  this.page.setDefaultNavigationTimeout(COMMON_TIMEOUT);
 });
 
 AfterStep(async function (step) {

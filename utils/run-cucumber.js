@@ -25,16 +25,7 @@ if (selectedBrowsers.some((browser) => !browsers.includes(browser))) {
 
   const runBrowser = (browser) =>
     new Promise((resolve) => {
-      const formatArgs = isParallelAll
-        ? [
-            '--format',
-            'summary',
-            '--format',
-            `html:reports/cucumber-report-${browser}.html`,
-            '--format',
-            './utils/cucumberExtentFormatter.js',
-          ]
-        : [];
+      const formatArgs = isParallelAll ? ['--format', 'summary'] : [];
 
       const child = spawn(
         process.execPath,
