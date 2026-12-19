@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team_6_RedBus - Extent Report</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --pass: #10b981;
+      --fail: #ef4444;
+      --skip: #f59e0b;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 300px;
+      background: #0b1120;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .brand {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 { margin: 0; font-size: 18px; color: var(--accent); }
+    .brand p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+    .sidebar-search { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    .sidebar-search input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .nav-list { overflow-y: auto; padding: 8px; flex: 1; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    .nav-item:hover { background: var(--surface); }
+    .nav-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-badge { font-size: 10px; color: var(--muted); background: var(--surface-2); padding: 2px 6px; border-radius: 999px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dot-passed { background: var(--pass); }
+    .dot-failed { background: var(--fail); }
+    .dot-skipped { background: var(--skip); }
+
+    .main { flex: 1; padding: 24px 32px; max-width: 1280px; }
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .header-bar h2 { margin: 0; font-size: 24px; }
+    .header-sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 28px; font-weight: 700; margin-top: 6px; }
+    .kpi-pass { color: var(--pass); }
+    .kpi-fail { color: var(--fail); }
+    .kpi-skip { color: var(--skip); }
+    .kpi-accent { color: var(--accent); }
+
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .panel h3 { margin: 0 0 14px; font-size: 15px; color: var(--muted); }
+    .donut-wrap { display: flex; align-items: center; gap: 18px; }
+    .donut {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: conic-gradient(#10b981 0deg 203.4782608695652deg, #ef4444 203.4782608695652deg 360deg, #f59e0b 360deg 360deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .donut::after {
+      content: "56.5%";
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .legend { font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; }
+    .browser-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .browser-name { font-weight: 600; text-transform: capitalize; }
+    .browser-counts { display: flex; gap: 12px; }
+    .c-pass { color: var(--pass); }
+    .c-fail { color: var(--fail); }
+    .c-skip { color: var(--skip); }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+    .filter-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .filter-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); font-weight: 600; }
+
+    .test-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .test-card.status-passed { border-left-color: var(--pass); }
+    .test-card.status-failed { border-left-color: var(--fail); }
+    .test-card.status-skipped { border-left-color: var(--skip); }
+
+    .test-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .test-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .test-title { margin: 0; font-size: 16px; }
+    .test-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+    .meta-chip { background: var(--surface-2); color: var(--muted); padding: 4px 10px; border-radius: 6px; font-size: 12px; }
+    .status-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+    .pill-passed { background: rgba(16, 185, 129, 0.16); color: var(--pass); }
+    .pill-failed { background: rgba(239, 68, 68, 0.16); color: var(--fail); }
+    .pill-skipped { background: rgba(245, 158, 11, 0.16); color: var(--skip); }
+    .test-desc { margin-top: 8px; font-size: 13px; color: var(--muted); }
+    .test-desc code { color: #cbd5e1; }
+
+    .error-details { margin-top: 12px; background: #0b1120; border: 1px solid #7f1d1d; border-radius: 8px; padding: 10px 12px; }
+    .error-details summary { cursor: pointer; font-weight: 600; color: #fca5a5; font-size: 13px; }
+    .error-message { margin-top: 10px; color: #fecaca; font-size: 13px; white-space: pre-wrap; }
+    .stack-trace { margin: 10px 0 0; padding: 10px; background: #020617; border-radius: 6px; color: #cbd5e1; font-size: 12px; overflow-x: auto; }
+
+    .screenshots-block { margin-top: 12px; }
+    .section-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; }
+    .screenshot-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+    .screenshot-card {
+      width: 220px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .screenshot-card img { width: 100%; height: 125px; object-fit: cover; display: block; }
+    .screenshot-card span { display: block; padding: 6px 8px; font-size: 11px; color: var(--accent); text-align: center; }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.88);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 24px;
+    }
+    .modal.open { display: flex; }
+    .modal-inner { max-width: 92vw; max-height: 92vh; text-align: center; }
+    .modal-inner img { max-width: 100%; max-height: 82vh; border-radius: 8px; border: 1px solid var(--border); }
+    .modal-caption { margin-top: 10px; font-size: 14px; color: var(--text); }
+
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .analytics-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>Team_6_RedBus</h1>
+      <p>RedBus Cucumber BDD Suite (chromium) - buses</p>
+    </div>
+    <div class="sidebar-search">
+      <input id="searchInput" type="text" placeholder="Search test cases..." oninput="applyFilters()" />
+    </div>
+    <nav class="nav-list">
+      
+        <a href="#tc-1" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="display available boarding points boarding and dropping point selection (@buses @210 @tc_30 @positive) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Display available boarding points</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-2" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="change selected boarding point boarding and dropping point selection (@buses @211 @tc_33 @positive) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Change selected boarding point</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-3" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="continue after selecting both boarding and dropping points boarding and dropping point selection (@buses @212 @tc_34 @positive) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Continue after selecting both boarding and dropping points</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-4" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="continue without selecting a dropping point boarding and dropping point selection (@buses @213 @tc_36 @negative) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Continue without selecting a dropping point</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-5" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="verify booking summary and fare breakup details booking summary and payment validation (@buses @219 @tc_61 @positive @static) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Verify Booking Summary and Fare Breakup details</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-6" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="apply an invalid coupon code on payment page booking summary and payment validation (@buses @220 @tc_62 @negative @static) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Apply an invalid coupon code on Payment page</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-7" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="validate multiple coupon codes from excel sheet booking summary and payment validation (@buses @221 @tc_63 @ddt @excel) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Validate multiple coupon codes from Excel sheet</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-8" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="validate gift card code and pin inputs booking summary and payment validation (@buses @222 @tc_64 @parameterized) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Validate Gift Card code and PIN inputs</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-9" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="validate credit or debit card fields using excel data booking summary and payment validation (@buses @223 @tc_65 @ddt @excel @negative) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Validate Credit or Debit Card fields using Excel data</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-10" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="swap source and destination cities bus search (@buses @201 @tc_04 @positive) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Swap source and destination cities</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-11" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="attempt to select a past journey date bus search (@buses @202 @tc_12 @negative) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Attempt to select a past journey date</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-12" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="search buses using valid source and destination bus search (@buses @203 @tc_01 @positive) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Search buses using valid source and destination</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-13" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="search using identical source and destination bus search (@buses @204 @tc_10 @negative) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Search using identical source and destination</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-14" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="submit valid details for one passenger passenger details validation (@buses @214 @tc_51 @positive @static) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Submit valid details for one passenger</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-15" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="submit valid details for multiple passengers passenger details validation (@buses @215 @tc_52 @positive @ddt) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Submit valid details for multiple passengers</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-16" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="submit incomplete details for multiple passengers passenger details validation (@buses @216 @tc_53 @negative @ddt) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Submit incomplete details for multiple passengers</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-17" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="validate passenger age passenger details validation (@buses @217 @tc_54 @parameterized) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Validate passenger age</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-18" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="submit passenger details without mobile number passenger details validation (@buses @218 @tc_55 @negative @static) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Submit passenger details without mobile number</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-19" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="display departure and arrival timings redbus seat booking (@buses @205 @tc30) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Display departure and arrival timings</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-20" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="continue without selecting a seat redbus seat booking (@buses @206 @tc31) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Continue without selecting a seat</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-21" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="filter buses by bus type redbus seat booking (@buses @207 @tc32) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Filter buses by bus type</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-22" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="select seats from different decks redbus seat booking (@buses @208 @tc33) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Select seats from different decks</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-23" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="check seat layout redbus seat booking (@buses @209 @tc34) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Check seat layout</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="header-bar">
+      <div>
+        <h2>RedBus Cucumber BDD Suite (chromium) - buses</h2>
+        <div class="header-sub">Executed on 2026-12-18 17:09:18 &bull; Total Duration: 12m 18.0s &bull; Browsers: chromium</div>
+      </div>
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Total Tests</div><div class="kpi-value">23</div></div>
+      <div class="kpi-card"><div class="kpi-label">Passed</div><div class="kpi-value kpi-pass">13</div></div>
+      <div class="kpi-card"><div class="kpi-label">Failed</div><div class="kpi-value kpi-fail">10</div></div>
+      <div class="kpi-card"><div class="kpi-label">Skipped</div><div class="kpi-value kpi-skip">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Pass Rate</div><div class="kpi-value kpi-accent">56.5%</div></div>
+      <div class="kpi-card"><div class="kpi-label">Duration</div><div class="kpi-value">12m 18.0s</div></div>
+    </section>
+
+    <section class="analytics-grid">
+      <div class="panel">
+        <h3>Execution Distribution</h3>
+        <div class="donut-wrap">
+          <div class="donut"></div>
+          <div class="legend">
+            <div class="legend-item"><span class="dot dot-passed"></span> Passed (13)</div>
+            <div class="legend-item"><span class="dot dot-failed"></span> Failed (10)</div>
+            <div class="legend-item"><span class="dot dot-skipped"></span> Skipped (0)</div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Browser Breakdown</h3>
+        
+        <div class="browser-row">
+          <div class="browser-name">chromium</div>
+          <div class="browser-counts">
+            <span class="c-total">Total: 23</span>
+            <span class="c-pass">Pass: 13</span>
+            <span class="c-fail">Fail: 10</span>
+            <span class="c-skip">Skip: 0</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="setStatusFilter('all', this)">All (23)</button>
+      <button class="filter-btn" onclick="setStatusFilter('passed', this)">Passed (13)</button>
+      <button class="filter-btn" onclick="setStatusFilter('failed', this)">Failed (10)</button>
+      <button class="filter-btn" onclick="setStatusFilter('skipped', this)">Skipped (0)</button>
+    </div>
+
+    <section id="testsContainer">
+      
+        <article id="tc-1" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="display available boarding points boarding and dropping point selection (@buses @210 @tc_30 @positive) bdd/features/buses/boardinganddropping.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Display available boarding points</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 13.70s</span>
+            </div>
+          </div>
+          <div class="test-desc">Boarding and Dropping Point Selection (@Buses @210 @TC_30 @Positive) &bull; <code>BDD/features/buses/BoardingAndDropping.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-2" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="change selected boarding point boarding and dropping point selection (@buses @211 @tc_33 @positive) bdd/features/buses/boardinganddropping.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Change selected boarding point</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 13.90s</span>
+            </div>
+          </div>
+          <div class="test-desc">Boarding and Dropping Point Selection (@Buses @211 @TC_33 @Positive) &bull; <code>BDD/features/buses/BoardingAndDropping.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-3" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="continue after selecting both boarding and dropping points boarding and dropping point selection (@buses @212 @tc_34 @positive) bdd/features/buses/boardinganddropping.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Continue after selecting both boarding and dropping points</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 16.24s</span>
+            </div>
+          </div>
+          <div class="test-desc">Boarding and Dropping Point Selection (@Buses @212 @TC_34 @Positive) &bull; <code>BDD/features/buses/BoardingAndDropping.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-4" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="continue without selecting a dropping point boarding and dropping point selection (@buses @213 @tc_36 @negative) bdd/features/buses/boardinganddropping.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Continue without selecting a dropping point</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 18.39s</span>
+            </div>
+          </div>
+          <div class="test-desc">Boarding and Dropping Point Selection (@Buses @213 @TC_36 @Negative) &bull; <code>BDD/features/buses/BoardingAndDropping.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-5" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="verify booking summary and fare breakup details booking summary and payment validation (@buses @219 @tc_61 @positive @static) bdd/features/buses/bookingsummarypayment.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Verify Booking Summary and Fare Breakup details</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 1m 47.9s</span>
+            </div>
+          </div>
+          <div class="test-desc">Booking Summary and Payment Validation (@Buses @219 @TC_61 @Positive @Static) &bull; <code>BDD/features/buses/BookingSummaryPayment.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">locator.click: Timeout 90000ms exceeded.
+Call log:
+  - waiting for getByText(&#39;Male&#39;, { exact: true }).first().locator(&#39;xpath=ancestor::*[@role=&quot;radio&quot;][1]&#39;)</div>
+                 <pre class="stack-trace">locator.click: Timeout 90000ms exceeded.
+Call log:
+  - waiting for getByText(&#39;Male&#39;, { exact: true }).first().locator(&#39;xpath=ancestor::*[@role=&quot;radio&quot;][1]&#39;)
+
+    at PassengerDetailsActions.fillPassenger (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\PassengerDetailsActions.js:56:65)
+    at async PassengerDetailsActions.enterValidSinglePassengerDetails (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\PassengerDetailsActions.js:69:9)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\buses\PassengerDetails.steps.js:70:5)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Verify_Booking_Summary_and_Fare_Breakup_details_chromium_1.png', 'Verify Booking Summary and Fare Breakup details')">
+                     <img src="../screenshots/Verify_Booking_Summary_and_Fare_Breakup_details_chromium_1.png" alt="Failure screenshot for Verify Booking Summary and Fare Breakup details" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-6" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="apply an invalid coupon code on payment page booking summary and payment validation (@buses @220 @tc_62 @negative @static) bdd/features/buses/bookingsummarypayment.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Apply an invalid coupon code on Payment page</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 1m 55.6s</span>
+            </div>
+          </div>
+          <div class="test-desc">Booking Summary and Payment Validation (@Buses @220 @TC_62 @Negative @Static) &bull; <code>BDD/features/buses/BookingSummaryPayment.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">locator.click: Timeout 90000ms exceeded.
+Call log:
+  - waiting for getByText(&#39;Male&#39;, { exact: true }).first().locator(&#39;xpath=ancestor::*[@role=&quot;radio&quot;][1]&#39;)</div>
+                 <pre class="stack-trace">locator.click: Timeout 90000ms exceeded.
+Call log:
+  - waiting for getByText(&#39;Male&#39;, { exact: true }).first().locator(&#39;xpath=ancestor::*[@role=&quot;radio&quot;][1]&#39;)
+
+    at PassengerDetailsActions.fillPassenger (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\PassengerDetailsActions.js:56:65)
+    at async PassengerDetailsActions.enterValidSinglePassengerDetails (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\PassengerDetailsActions.js:69:9)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\buses\PassengerDetails.steps.js:70:5)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Apply_an_invalid_coupon_code_on_Payment_page_chromium_1.png', 'Apply an invalid coupon code on Payment page')">
+                     <img src="../screenshots/Apply_an_invalid_coupon_code_on_Payment_page_chromium_1.png" alt="Failure screenshot for Apply an invalid coupon code on Payment page" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-7" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="validate multiple coupon codes from excel sheet booking summary and payment validation (@buses @221 @tc_63 @ddt @excel) bdd/features/buses/bookingsummarypayment.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Validate multiple coupon codes from Excel sheet</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 1m 50.8s</span>
+            </div>
+          </div>
+          <div class="test-desc">Booking Summary and Payment Validation (@Buses @221 @TC_63 @DDT @Excel) &bull; <code>BDD/features/buses/BookingSummaryPayment.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">locator.click: Timeout 90000ms exceeded.
+Call log:
+  - waiting for getByText(&#39;Male&#39;, { exact: true }).first().locator(&#39;xpath=ancestor::*[@role=&quot;radio&quot;][1]&#39;)</div>
+                 <pre class="stack-trace">locator.click: Timeout 90000ms exceeded.
+Call log:
+  - waiting for getByText(&#39;Male&#39;, { exact: true }).first().locator(&#39;xpath=ancestor::*[@role=&quot;radio&quot;][1]&#39;)
+
+    at PassengerDetailsActions.fillPassenger (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\PassengerDetailsActions.js:56:65)
+    at async PassengerDetailsActions.enterValidSinglePassengerDetails (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\PassengerDetailsActions.js:69:9)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\buses\PassengerDetails.steps.js:70:5)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Validate_multiple_coupon_codes_from_Excel_sheet_chromium_1.png', 'Validate multiple coupon codes from Excel sheet')">
+                     <img src="../screenshots/Validate_multiple_coupon_codes_from_Excel_sheet_chromium_1.png" alt="Failure screenshot for Validate multiple coupon codes from Excel sheet" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-8" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="validate gift card code and pin inputs booking summary and payment validation (@buses @222 @tc_64 @parameterized) bdd/features/buses/bookingsummarypayment.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Validate Gift Card code and PIN inputs</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 106ms</span>
+            </div>
+          </div>
+          <div class="test-desc">Booking Summary and Payment Validation (@Buses @222 @TC_64 @Parameterized) &bull; <code>BDD/features/buses/BookingSummaryPayment.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">EPERM, Permission denied: &#39;C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\reports\chromium\BookingSummaryPayment\Validate_Gift_Card_code_and_PIN_inputs\videos&#39;</div>
+                 <pre class="stack-trace">Error: EPERM, Permission denied: &#39;C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\reports\chromium\BookingSummaryPayment\Validate_Gift_Card_code_and_PIN_inputs\videos&#39;
+    at Object.rmSync (node:fs:1282:18)
+    at World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\Hooks\hooks.js:66:6)</pre>
+               </details>
+          
+        </article>
+        <article id="tc-9" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="validate credit or debit card fields using excel data booking summary and payment validation (@buses @223 @tc_65 @ddt @excel @negative) bdd/features/buses/bookingsummarypayment.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Validate Credit or Debit Card fields using Excel data</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 23.95s</span>
+            </div>
+          </div>
+          <div class="test-desc">Booking Summary and Payment Validation (@Buses @223 @TC_65 @DDT @Excel @Negative) &bull; <code>BDD/features/buses/BookingSummaryPayment.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">expect(locator).toBeVisible() failed
+
+Locator: getByText(&#39;redDeal&#39;, { exact: true })
+Expected: visible
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+  - Expect &quot;toBeVisible&quot; getByText(&#39;redDeal&#39;, { exact: true }) with timeout 5000ms
+  - waiting for getByText(&#39;redDeal&#39;, { exact: true })</div>
+                 <pre class="stack-trace">Error: expect(locator).toBeVisible() failed
+
+Locator: getByText(&#39;redDeal&#39;, { exact: true })
+Expected: visible
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+  - Expect &quot;toBeVisible&quot; getByText(&#39;redDeal&#39;, { exact: true }) with timeout 5000ms
+  - waiting for getByText(&#39;redDeal&#39;, { exact: true })
+
+    at captureRawStack (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright-core\lib\coreBundle.js:9650:17)
+    at callMatcherAsStep (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright\lib\matchers\expect.js:13346:57)
+    at Object.toBeVisible (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright\lib\matchers\expect.js:13338:23)
+    at PaymentSummaryActions.verifyFareBreakupDetails (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\PaymentSummaryActions.js:41:45)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\buses\BookingSummaryPayment.steps.js:17:5)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Validate_Credit_or_Debit_Card_fields_using_Excel_data_chromium_1.png', 'Validate Credit or Debit Card fields using Excel data')">
+                     <img src="../screenshots/Validate_Credit_or_Debit_Card_fields_using_Excel_data_chromium_1.png" alt="Failure screenshot for Validate Credit or Debit Card fields using Excel data" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-10" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="swap source and destination cities bus search (@buses @201 @tc_04 @positive) bdd/features/buses/bussearch.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Swap source and destination cities</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 15.57s</span>
+            </div>
+          </div>
+          <div class="test-desc">Bus Search (@Buses @201 @TC_04 @Positive) &bull; <code>BDD/features/buses/BusSearch.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-11" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="attempt to select a past journey date bus search (@buses @202 @tc_12 @negative) bdd/features/buses/bussearch.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Attempt to select a past journey date</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 7.71s</span>
+            </div>
+          </div>
+          <div class="test-desc">Bus Search (@Buses @202 @TC_12 @Negative) &bull; <code>BDD/features/buses/BusSearch.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-12" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="search buses using valid source and destination bus search (@buses @203 @tc_01 @positive) bdd/features/buses/bussearch.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Search buses using valid source and destination</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 109ms</span>
+            </div>
+          </div>
+          <div class="test-desc">Bus Search (@Buses @203 @TC_01 @Positive) &bull; <code>BDD/features/buses/BusSearch.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">EPERM, Permission denied: &#39;C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\reports\chromium\BusSearch\Search_buses_using_valid_source_and_destination\videos&#39;</div>
+                 <pre class="stack-trace">Error: EPERM, Permission denied: &#39;C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\reports\chromium\BusSearch\Search_buses_using_valid_source_and_destination\videos&#39;
+    at Object.rmSync (node:fs:1282:18)
+    at World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\Hooks\hooks.js:66:6)</pre>
+               </details>
+          
+        </article>
+        <article id="tc-13" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="search using identical source and destination bus search (@buses @204 @tc_10 @negative) bdd/features/buses/bussearch.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Search using identical source and destination</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 6.57s</span>
+            </div>
+          </div>
+          <div class="test-desc">Bus Search (@Buses @204 @TC_10 @Negative) &bull; <code>BDD/features/buses/BusSearch.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-14" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="submit valid details for one passenger passenger details validation (@buses @214 @tc_51 @positive @static) bdd/features/buses/passengerdetails.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Submit valid details for one passenger</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 35.42s</span>
+            </div>
+          </div>
+          <div class="test-desc">Passenger Details Validation (@Buses @214 @TC_51 @Positive @Static) &bull; <code>BDD/features/buses/PassengerDetails.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">locator.click: Target page, context or browser has been closed
+Call log:
+  - waiting for getByText(&#39;Male&#39;, { exact: true }).first().locator(&#39;xpath=ancestor::*[@role=&quot;radio&quot;][1]&#39;)
+    - waiting for &quot;https://www.redbus.in/paymentDetails&quot; navigation to finish...
+    - navigated to &quot;https://www.redbus.in/paymentDetails&quot;</div>
+                 <pre class="stack-trace">locator.click: Target page, context or browser has been closed
+Call log:
+  - waiting for getByText(&#39;Male&#39;, { exact: true }).first().locator(&#39;xpath=ancestor::*[@role=&quot;radio&quot;][1]&#39;)
+    - waiting for &quot;https://www.redbus.in/paymentDetails&quot; navigation to finish...
+    - navigated to &quot;https://www.redbus.in/paymentDetails&quot;
+
+    at PassengerDetailsActions.fillPassenger (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\PassengerDetailsActions.js:56:65)
+    at async PassengerDetailsActions.enterValidSinglePassengerDetails (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\PassengerDetailsActions.js:69:9)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\buses\PassengerDetails.steps.js:70:5)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Submit_valid_details_for_one_passenger_chromium_1.png', 'Submit valid details for one passenger')">
+                     <img src="../screenshots/Submit_valid_details_for_one_passenger_chromium_1.png" alt="Failure screenshot for Submit valid details for one passenger" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-15" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="submit valid details for multiple passengers passenger details validation (@buses @215 @tc_52 @positive @ddt) bdd/features/buses/passengerdetails.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Submit valid details for multiple passengers</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 21.21s</span>
+            </div>
+          </div>
+          <div class="test-desc">Passenger Details Validation (@Buses @215 @TC_52 @Positive @DDT) &bull; <code>BDD/features/buses/PassengerDetails.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-16" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="submit incomplete details for multiple passengers passenger details validation (@buses @216 @tc_53 @negative @ddt) bdd/features/buses/passengerdetails.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Submit incomplete details for multiple passengers</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 1m 26.4s</span>
+            </div>
+          </div>
+          <div class="test-desc">Passenger Details Validation (@Buses @216 @TC_53 @Negative @DDT) &bull; <code>BDD/features/buses/PassengerDetails.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">locator.click: Target page, context or browser has been closed
+Call log:
+  - waiting for getByText(&#39;Female&#39;, { exact: true }).nth(1).locator(&#39;xpath=ancestor::*[@role=&quot;radio&quot;][1]&#39;)</div>
+                 <pre class="stack-trace">locator.click: Target page, context or browser has been closed
+Call log:
+  - waiting for getByText(&#39;Female&#39;, { exact: true }).nth(1).locator(&#39;xpath=ancestor::*[@role=&quot;radio&quot;][1]&#39;)
+
+    at PassengerDetailsActions.fillPassenger (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\PassengerDetailsActions.js:56:65)
+    at async PassengerDetailsActions.enterMultiplePassengersDetails (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\PassengerDetailsActions.js:80:13)
+    at async PassengerDetailsActions.enterPassengerDetailsFromExcel (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\PassengerDetailsActions.js:91:9)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\buses\PassengerDetails.steps.js:76:5)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Submit_incomplete_details_for_multiple_passengers_chromium_1.png', 'Submit incomplete details for multiple passengers')">
+                     <img src="../screenshots/Submit_incomplete_details_for_multiple_passengers_chromium_1.png" alt="Failure screenshot for Submit incomplete details for multiple passengers" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-17" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="validate passenger age passenger details validation (@buses @217 @tc_54 @parameterized) bdd/features/buses/passengerdetails.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Validate passenger age</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 16.84s</span>
+            </div>
+          </div>
+          <div class="test-desc">Passenger Details Validation (@Buses @217 @TC_54 @Parameterized) &bull; <code>BDD/features/buses/PassengerDetails.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-18" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="submit passenger details without mobile number passenger details validation (@buses @218 @tc_55 @negative @static) bdd/features/buses/passengerdetails.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Submit passenger details without mobile number</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 24.15s</span>
+            </div>
+          </div>
+          <div class="test-desc">Passenger Details Validation (@Buses @218 @TC_55 @Negative @Static) &bull; <code>BDD/features/buses/PassengerDetails.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-19" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="display departure and arrival timings redbus seat booking (@buses @205 @tc30) bdd/features/buses/seatbooking.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Display departure and arrival timings</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 15.99s</span>
+            </div>
+          </div>
+          <div class="test-desc">RedBus Seat Booking (@Buses @205 @TC30) &bull; <code>BDD/features/buses/SeatBooking.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-20" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="continue without selecting a seat redbus seat booking (@buses @206 @tc31) bdd/features/buses/seatbooking.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Continue without selecting a seat</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 16.53s</span>
+            </div>
+          </div>
+          <div class="test-desc">RedBus Seat Booking (@Buses @206 @TC31) &bull; <code>BDD/features/buses/SeatBooking.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-21" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="filter buses by bus type redbus seat booking (@buses @207 @tc32) bdd/features/buses/seatbooking.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Filter buses by bus type</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 18.13s</span>
+            </div>
+          </div>
+          <div class="test-desc">RedBus Seat Booking (@Buses @207 @TC32) &bull; <code>BDD/features/buses/SeatBooking.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-22" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="select seats from different decks redbus seat booking (@buses @208 @tc33) bdd/features/buses/seatbooking.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Select seats from different decks</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 26.34s</span>
+            </div>
+          </div>
+          <div class="test-desc">RedBus Seat Booking (@Buses @208 @TC33) &bull; <code>BDD/features/buses/SeatBooking.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">expect(locator).toBeVisible() failed
+
+Locator: locator(&#39;//*[contains(@aria-label,&quot;Seat number UD1,&quot;) and contains(@aria-label,&quot;availability available&quot;)]&#39;).first()
+Expected: visible
+Timeout: 10000ms
+Error: element(s) not found
+
+Call log:
+  - Expect &quot;toBeVisible&quot; locator(&#39;//*[contains(@aria-label,&quot;Seat number UD1,&quot;) and contains(@aria-label,&quot;availability available&quot;)]&#39;).first() with timeout 10000ms
+  - waiting for locator(&#39;//*[contains(@aria-label,&quot;Seat number UD1,&quot;) and contains(@aria-label,&quot;availability available&quot;)]&#39;).first()</div>
+                 <pre class="stack-trace">Error: expect(locator).toBeVisible() failed
+
+Locator: locator(&#39;//*[contains(@aria-label,&quot;Seat number UD1,&quot;) and contains(@aria-label,&quot;availability available&quot;)]&#39;).first()
+Expected: visible
+Timeout: 10000ms
+Error: element(s) not found
+
+Call log:
+  - Expect &quot;toBeVisible&quot; locator(&#39;//*[contains(@aria-label,&quot;Seat number UD1,&quot;) and contains(@aria-label,&quot;availability available&quot;)]&#39;).first() with timeout 10000ms
+  - waiting for locator(&#39;//*[contains(@aria-label,&quot;Seat number UD1,&quot;) and contains(@aria-label,&quot;availability available&quot;)]&#39;).first()
+
+    at captureRawStack (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright-core\lib\coreBundle.js:9650:17)
+    at callMatcherAsStep (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright\lib\matchers\expect.js:13346:57)
+    at Object.toBeVisible (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright\lib\matchers\expect.js:13338:23)
+    at SeatBookingActions.selectDeckSeat (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\SeatBookingActions.js:131:35)
+    at World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\buses\SeatBooking.steps.js:50:32)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Select_seats_from_different_decks_chromium_1.png', 'Select seats from different decks')">
+                     <img src="../screenshots/Select_seats_from_different_decks_chromium_1.png" alt="Failure screenshot for Select seats from different decks" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-23" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="check seat layout redbus seat booking (@buses @209 @tc34) bdd/features/buses/seatbooking.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Check seat layout</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 26.42s</span>
+            </div>
+          </div>
+          <div class="test-desc">RedBus Seat Booking (@Buses @209 @TC34) &bull; <code>BDD/features/buses/SeatBooking.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">expect(locator).toBeVisible() failed
+
+Locator: getByText(&#39;Lower deck&#39;, { exact: true })
+Expected: visible
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+  - Expect &quot;toBeVisible&quot; getByText(&#39;Lower deck&#39;, { exact: true }) with timeout 5000ms
+  - waiting for getByText(&#39;Lower deck&#39;, { exact: true })</div>
+                 <pre class="stack-trace">Error: expect(locator).toBeVisible() failed
+
+Locator: getByText(&#39;Lower deck&#39;, { exact: true })
+Expected: visible
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+  - Expect &quot;toBeVisible&quot; getByText(&#39;Lower deck&#39;, { exact: true }) with timeout 5000ms
+  - waiting for getByText(&#39;Lower deck&#39;, { exact: true })
+
+    at captureRawStack (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright-core\lib\coreBundle.js:9650:17)
+    at callMatcherAsStep (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright\lib\matchers\expect.js:13346:57)
+    at Object.toBeVisible (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright\lib\matchers\expect.js:13338:23)
+    at SeatBookingActions.verifyDecksAndAvailableSeats (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\SeatBookingActions.js:95:47)
+    at World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\buses\SeatBooking.steps.js:58:32)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Check_seat_layout_chromium_1.png', 'Check seat layout')">
+                     <img src="../screenshots/Check_seat_layout_chromium_1.png" alt="Failure screenshot for Check seat layout" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+    </section>
+  </main>
+
+  <div id="imgModal" class="modal" onclick="closeModal()">
+    <div class="modal-inner" onclick="event.stopPropagation()">
+      <img id="modalImg" src="" alt="Screenshot preview" />
+      <div id="modalCaption" class="modal-caption"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentStatus = 'all';
+    function setStatusFilter(status, btn) {
+      currentStatus = status;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      applyFilters();
+    }
+    function applyFilters() {
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      document.querySelectorAll('.test-card, .nav-item').forEach(el => {
+        const matchStatus = currentStatus === 'all' || el.dataset.status === currentStatus;
+        const matchQuery = !q || (el.dataset.search || '').includes(q);
+        el.style.display = (matchStatus && matchQuery) ? '' : 'none';
+      });
+    }
+    function openModal(src, title) {
+      document.getElementById('modalImg').src = src;
+      document.getElementById('modalCaption').textContent = title;
+      document.getElementById('imgModal').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('imgModal').classList.remove('open');
+    }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+  </script>
+</body>
+</html>

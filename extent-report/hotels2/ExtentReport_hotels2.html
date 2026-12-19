@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team_6_RedBus - Extent Report</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --pass: #10b981;
+      --fail: #ef4444;
+      --skip: #f59e0b;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 300px;
+      background: #0b1120;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .brand {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 { margin: 0; font-size: 18px; color: var(--accent); }
+    .brand p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+    .sidebar-search { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    .sidebar-search input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .nav-list { overflow-y: auto; padding: 8px; flex: 1; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    .nav-item:hover { background: var(--surface); }
+    .nav-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-badge { font-size: 10px; color: var(--muted); background: var(--surface-2); padding: 2px 6px; border-radius: 999px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dot-passed { background: var(--pass); }
+    .dot-failed { background: var(--fail); }
+    .dot-skipped { background: var(--skip); }
+
+    .main { flex: 1; padding: 24px 32px; max-width: 1280px; }
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .header-bar h2 { margin: 0; font-size: 24px; }
+    .header-sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 28px; font-weight: 700; margin-top: 6px; }
+    .kpi-pass { color: var(--pass); }
+    .kpi-fail { color: var(--fail); }
+    .kpi-skip { color: var(--skip); }
+    .kpi-accent { color: var(--accent); }
+
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .panel h3 { margin: 0 0 14px; font-size: 15px; color: var(--muted); }
+    .donut-wrap { display: flex; align-items: center; gap: 18px; }
+    .donut {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: conic-gradient(#10b981 0deg 65.45454545454545deg, #ef4444 65.45454545454545deg 360deg, #f59e0b 360deg 360deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .donut::after {
+      content: "18.2%";
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .legend { font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; }
+    .browser-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .browser-name { font-weight: 600; text-transform: capitalize; }
+    .browser-counts { display: flex; gap: 12px; }
+    .c-pass { color: var(--pass); }
+    .c-fail { color: var(--fail); }
+    .c-skip { color: var(--skip); }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+    .filter-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .filter-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); font-weight: 600; }
+
+    .test-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .test-card.status-passed { border-left-color: var(--pass); }
+    .test-card.status-failed { border-left-color: var(--fail); }
+    .test-card.status-skipped { border-left-color: var(--skip); }
+
+    .test-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .test-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .test-title { margin: 0; font-size: 16px; }
+    .test-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+    .meta-chip { background: var(--surface-2); color: var(--muted); padding: 4px 10px; border-radius: 6px; font-size: 12px; }
+    .status-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+    .pill-passed { background: rgba(16, 185, 129, 0.16); color: var(--pass); }
+    .pill-failed { background: rgba(239, 68, 68, 0.16); color: var(--fail); }
+    .pill-skipped { background: rgba(245, 158, 11, 0.16); color: var(--skip); }
+    .test-desc { margin-top: 8px; font-size: 13px; color: var(--muted); }
+    .test-desc code { color: #cbd5e1; }
+
+    .error-details { margin-top: 12px; background: #0b1120; border: 1px solid #7f1d1d; border-radius: 8px; padding: 10px 12px; }
+    .error-details summary { cursor: pointer; font-weight: 600; color: #fca5a5; font-size: 13px; }
+    .error-message { margin-top: 10px; color: #fecaca; font-size: 13px; white-space: pre-wrap; }
+    .stack-trace { margin: 10px 0 0; padding: 10px; background: #020617; border-radius: 6px; color: #cbd5e1; font-size: 12px; overflow-x: auto; }
+
+    .screenshots-block { margin-top: 12px; }
+    .section-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; }
+    .screenshot-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+    .screenshot-card {
+      width: 220px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .screenshot-card img { width: 100%; height: 125px; object-fit: cover; display: block; }
+    .screenshot-card span { display: block; padding: 6px 8px; font-size: 11px; color: var(--accent); text-align: center; }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.88);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 24px;
+    }
+    .modal.open { display: flex; }
+    .modal-inner { max-width: 92vw; max-height: 92vh; text-align: center; }
+    .modal-inner img { max-width: 100%; max-height: 82vh; border-radius: 8px; border: 1px solid var(--border); }
+    .modal-caption { margin-top: 10px; font-size: 14px; color: var(--text); }
+
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .analytics-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>Team_6_RedBus</h1>
+      <p>RedBus Cucumber BDD Suite (chromium) - hotels2</p>
+    </div>
+    <div class="sidebar-search">
+      <input id="searchInput" type="text" placeholder="Search test cases..." oninput="applyFilters()" />
+    </div>
+    <nav class="nav-list">
+      
+        <a href="#tc-24" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="select upi as the hotel payment method redbus hotel booking and payment (@ht_20 @bdd @positive) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Select UPI as the hotel payment method</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-25" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="open details for a selected pune hotel redbus hotel details (@ht_15 @bdd @positive) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Open details for a selected Pune hotel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-26" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="filter pune hotel results to 4 stars and above redbus hotel search and filters (@ht_25 @bdd @positive) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Filter Pune hotel results to 4 stars and above</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-27" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="filter pune hotel results using excel rating data redbus hotel search and filters (@ht_26 @bdd @excel @data-driven @parameterized) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Filter Pune hotel results using Excel rating data</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-28" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="increase the number of hotel rooms hotel rooms and guests (@ht_10 @bdd @positive) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Increase the number of hotel rooms</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-29" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify hotels option on homepage redbus hotel search (@tc_001 @static) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify Hotels option on homepage</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-30" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="search hotels in multiple cities redbus hotel search (@tc_002 @parameterized @positive) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Search hotels in multiple cities</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-31" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="search pune hotels with valid dates and two adults redbus hotel search (@tc_003 @positive) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Search Pune hotels with valid dates and two adults</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-32" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="prevent an earlier date from becoming checkout redbus hotel search (@tc_004 @negative) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Prevent an earlier date from becoming checkout</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-33" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="complete a valid hotel search using bdd redbus hotel search (@tc_005 @bdd @positive) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Complete a valid hotel search using BDD</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-34" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="search hotel cities loaded from excel redbus hotel search (@tc_006 @bdd @excel @data-driven @parameterized) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Search hotel cities loaded from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="header-bar">
+      <div>
+        <h2>RedBus Cucumber BDD Suite (chromium) - hotels2</h2>
+        <div class="header-sub">Executed on 2026-12-18 17:09:18 &bull; Total Duration: 1m 51.7s &bull; Browsers: chromium</div>
+      </div>
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Total Tests</div><div class="kpi-value">11</div></div>
+      <div class="kpi-card"><div class="kpi-label">Passed</div><div class="kpi-value kpi-pass">2</div></div>
+      <div class="kpi-card"><div class="kpi-label">Failed</div><div class="kpi-value kpi-fail">9</div></div>
+      <div class="kpi-card"><div class="kpi-label">Skipped</div><div class="kpi-value kpi-skip">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Pass Rate</div><div class="kpi-value kpi-accent">18.2%</div></div>
+      <div class="kpi-card"><div class="kpi-label">Duration</div><div class="kpi-value">1m 51.7s</div></div>
+    </section>
+
+    <section class="analytics-grid">
+      <div class="panel">
+        <h3>Execution Distribution</h3>
+        <div class="donut-wrap">
+          <div class="donut"></div>
+          <div class="legend">
+            <div class="legend-item"><span class="dot dot-passed"></span> Passed (2)</div>
+            <div class="legend-item"><span class="dot dot-failed"></span> Failed (9)</div>
+            <div class="legend-item"><span class="dot dot-skipped"></span> Skipped (0)</div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Browser Breakdown</h3>
+        
+        <div class="browser-row">
+          <div class="browser-name">chromium</div>
+          <div class="browser-counts">
+            <span class="c-total">Total: 11</span>
+            <span class="c-pass">Pass: 2</span>
+            <span class="c-fail">Fail: 9</span>
+            <span class="c-skip">Skip: 0</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="setStatusFilter('all', this)">All (11)</button>
+      <button class="filter-btn" onclick="setStatusFilter('passed', this)">Passed (2)</button>
+      <button class="filter-btn" onclick="setStatusFilter('failed', this)">Failed (9)</button>
+      <button class="filter-btn" onclick="setStatusFilter('skipped', this)">Skipped (0)</button>
+    </div>
+
+    <section id="testsContainer">
+      
+        <article id="tc-24" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="select upi as the hotel payment method redbus hotel booking and payment (@ht_20 @bdd @positive) bdd/features/hotels2/hotelbooking.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Select UPI as the hotel payment method</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: hotels2</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 11.28s</span>
+            </div>
+          </div>
+          <div class="test-desc">RedBus Hotel Booking and Payment (@HT_20 @BDD @Positive) &bull; <code>BDD/features/hotels2/hotelBooking.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">this.base.getAttribute is not a function</div>
+                 <pre class="stack-trace">TypeError: this.base.getAttribute is not a function
+    at HotelSearchAction.selectCity (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelSearchAction.js:35:46)
+    at async HotelSearchAction.searchHotelsForCity (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelSearchAction.js:262:5)
+    at async HotelAction.openGuestDetailsForm (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelAction.js:253:5)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\hotels2\hotelBookingSteps.js:5:3)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Select_UPI_as_the_hotel_payment_method_chromium_1.png', 'Select UPI as the hotel payment method')">
+                     <img src="../screenshots/Select_UPI_as_the_hotel_payment_method_chromium_1.png" alt="Failure screenshot for Select UPI as the hotel payment method" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-25" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="open details for a selected pune hotel redbus hotel details (@ht_15 @bdd @positive) bdd/features/hotels2/hoteldetails.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Open details for a selected Pune hotel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: hotels2</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 9.07s</span>
+            </div>
+          </div>
+          <div class="test-desc">RedBus Hotel Details (@HT_15 @BDD @Positive) &bull; <code>BDD/features/hotels2/hotelDetails.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">this.base.getAttribute is not a function</div>
+                 <pre class="stack-trace">TypeError: this.base.getAttribute is not a function
+    at HotelSearchAction.selectCity (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelSearchAction.js:35:46)
+    at async HotelSearchAction.searchHotelsForCity (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelSearchAction.js:262:5)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\hotels2\hotelDetailsSteps.js:5:34)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Open_details_for_a_selected_Pune_hotel_chromium_1.png', 'Open details for a selected Pune hotel')">
+                     <img src="../screenshots/Open_details_for_a_selected_Pune_hotel_chromium_1.png" alt="Failure screenshot for Open details for a selected Pune hotel" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-26" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="filter pune hotel results to 4 stars and above redbus hotel search and filters (@ht_25 @bdd @positive) bdd/features/hotels2/hotelfilters.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Filter Pune hotel results to 4 stars and above</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: hotels2</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 14.07s</span>
+            </div>
+          </div>
+          <div class="test-desc">RedBus Hotel Search and Filters (@HT_25 @BDD @Positive) &bull; <code>BDD/features/hotels2/hotelFilters.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">this.base.isVisible is not a function</div>
+                 <pre class="stack-trace">TypeError: this.base.isVisible is not a function
+    at HotelSearchAction.selectDateRange (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelSearchAction.js:94:27)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processImmediate (node:internal/timers:541:9)
+    at async HotelAction.searchHotelsByName (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelAction.js:61:5)
+    at async HotelAction.openHotelResults (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelAction.js:128:5)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\hotels2\hotelFilterSteps.js:5:3)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Filter_Pune_hotel_results_to_4_stars_and_above_chromium_1.png', 'Filter Pune hotel results to 4 stars and above')">
+                     <img src="../screenshots/Filter_Pune_hotel_results_to_4_stars_and_above_chromium_1.png" alt="Failure screenshot for Filter Pune hotel results to 4 stars and above" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-27" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="filter pune hotel results using excel rating data redbus hotel search and filters (@ht_26 @bdd @excel @data-driven @parameterized) bdd/features/hotels2/hotelfilters.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Filter Pune hotel results using Excel rating data</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: hotels2</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 9.83s</span>
+            </div>
+          </div>
+          <div class="test-desc">RedBus Hotel Search and Filters (@HT_26 @BDD @excel @data-driven @Parameterized) &bull; <code>BDD/features/hotels2/hotelFilters.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">this.base.isVisible is not a function</div>
+                 <pre class="stack-trace">TypeError: this.base.isVisible is not a function
+    at HotelSearchAction.selectDateRange (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelSearchAction.js:94:27)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processImmediate (node:internal/timers:541:9)
+    at async HotelAction.searchHotelsByName (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelAction.js:61:5)
+    at async HotelAction.openHotelResults (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelAction.js:128:5)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\hotels2\hotelFilterSteps.js:5:3)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Filter_Pune_hotel_results_using_Excel_rating_data_chromium_1.png', 'Filter Pune hotel results using Excel rating data')">
+                     <img src="../screenshots/Filter_Pune_hotel_results_using_Excel_rating_data_chromium_1.png" alt="Failure screenshot for Filter Pune hotel results using Excel rating data" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-28" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="increase the number of hotel rooms hotel rooms and guests (@ht_10 @bdd @positive) bdd/features/hotels2/hotelguests.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Increase the number of hotel rooms</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: hotels2</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 5.54s</span>
+            </div>
+          </div>
+          <div class="test-desc">Hotel rooms and guests (@HT_10 @BDD @Positive) &bull; <code>BDD/features/hotels2/hotelGuests.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">this.hotelAction.openGuestsDialog is not a function</div>
+                 <pre class="stack-trace">TypeError: this.hotelAction.openGuestsDialog is not a function
+    at World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\hotels2\hotelGuestSteps.js:6:26)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processImmediate (node:internal/timers:541:9)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Increase_the_number_of_hotel_rooms_chromium_1.png', 'Increase the number of hotel rooms')">
+                     <img src="../screenshots/Increase_the_number_of_hotel_rooms_chromium_1.png" alt="Failure screenshot for Increase the number of hotel rooms" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-29" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify hotels option on homepage redbus hotel search (@tc_001 @static) bdd/features/hotels2/hotelsearch.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify Hotels option on homepage</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: hotels2</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 13.34s</span>
+            </div>
+          </div>
+          <div class="test-desc">RedBus Hotel Search (@TC_001 @Static) &bull; <code>BDD/features/hotels2/hotelSearch.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-30" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="search hotels in multiple cities redbus hotel search (@tc_002 @parameterized @positive) bdd/features/hotels2/hotelsearch.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Search hotels in multiple cities</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: hotels2</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 10.44s</span>
+            </div>
+          </div>
+          <div class="test-desc">RedBus Hotel Search (@TC_002 @Parameterized @Positive) &bull; <code>BDD/features/hotels2/hotelSearch.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">this.base.getAttribute is not a function</div>
+                 <pre class="stack-trace">TypeError: this.base.getAttribute is not a function
+    at HotelSearchAction.selectCity (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelSearchAction.js:35:46)
+    at async HotelSearchAction.searchHotelsForCity (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelSearchAction.js:262:5)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\hotels2\hotelSearchSteps.js:25:30)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Search_hotels_in_multiple_cities_chromium_1.png', 'Search hotels in multiple cities')">
+                     <img src="../screenshots/Search_hotels_in_multiple_cities_chromium_1.png" alt="Failure screenshot for Search hotels in multiple cities" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-31" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="search pune hotels with valid dates and two adults redbus hotel search (@tc_003 @positive) bdd/features/hotels2/hotelsearch.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Search Pune hotels with valid dates and two adults</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: hotels2</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 9.33s</span>
+            </div>
+          </div>
+          <div class="test-desc">RedBus Hotel Search (@TC_003 @Positive) &bull; <code>BDD/features/hotels2/hotelSearch.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">this.base.getAttribute is not a function</div>
+                 <pre class="stack-trace">TypeError: this.base.getAttribute is not a function
+    at HotelSearchAction.selectCity (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelSearchAction.js:35:46)
+    at async HotelSearchAction.searchHotelsForCity (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelSearchAction.js:262:5)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\hotels2\hotelSearchSteps.js:32:30)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Search_Pune_hotels_with_valid_dates_and_two_adults_chromium_1.png', 'Search Pune hotels with valid dates and two adults')">
+                     <img src="../screenshots/Search_Pune_hotels_with_valid_dates_and_two_adults_chromium_1.png" alt="Failure screenshot for Search Pune hotels with valid dates and two adults" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-32" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="prevent an earlier date from becoming checkout redbus hotel search (@tc_004 @negative) bdd/features/hotels2/hotelsearch.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Prevent an earlier date from becoming checkout</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: hotels2</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 9.06s</span>
+            </div>
+          </div>
+          <div class="test-desc">RedBus Hotel Search (@TC_004 @Negative) &bull; <code>BDD/features/hotels2/hotelSearch.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-33" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="complete a valid hotel search using bdd redbus hotel search (@tc_005 @bdd @positive) bdd/features/hotels2/hotelsearch.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Complete a valid hotel search using BDD</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: hotels2</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 14.55s</span>
+            </div>
+          </div>
+          <div class="test-desc">RedBus Hotel Search (@TC_005 @BDD @Positive) &bull; <code>BDD/features/hotels2/hotelSearch.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">this.base.getAttribute is not a function</div>
+                 <pre class="stack-trace">TypeError: this.base.getAttribute is not a function
+    at HotelSearchAction.selectCity (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelSearchAction.js:35:46)
+    at async HotelSearchAction.searchHotelsForCity (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelSearchAction.js:262:5)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\hotels2\hotelSearchSteps.js:32:30)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Complete_a_valid_hotel_search_using_BDD_chromium_1.png', 'Complete a valid hotel search using BDD')">
+                     <img src="../screenshots/Complete_a_valid_hotel_search_using_BDD_chromium_1.png" alt="Failure screenshot for Complete a valid hotel search using BDD" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-34" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="search hotel cities loaded from excel redbus hotel search (@tc_006 @bdd @excel @data-driven @parameterized) bdd/features/hotels2/hotelsearch.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Search hotel cities loaded from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: hotels2</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 5.13s</span>
+            </div>
+          </div>
+          <div class="test-desc">RedBus Hotel Search (@TC_006 @BDD @excel @data-driven @Parameterized) &bull; <code>BDD/features/hotels2/hotelSearch.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">Sheet &quot;undefined&quot; not found in Excel file: C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\test-data\hotels2\RedBus_TestData.xlsx</div>
+                 <pre class="stack-trace">Error: Sheet &quot;undefined&quot; not found in Excel file: C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\test-data\hotels2\RedBus_TestData.xlsx
+    at readExcelCell (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\hotels2\excelDataSteps.js:15:11)
+    at readCellFromDataTable (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\hotels2\excelDataSteps.js:32:10)
+    at World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\hotels2\excelDataSteps.js:38:24)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Search_hotel_cities_loaded_from_Excel_chromium_1.png', 'Search hotel cities loaded from Excel')">
+                     <img src="../screenshots/Search_hotel_cities_loaded_from_Excel_chromium_1.png" alt="Failure screenshot for Search hotel cities loaded from Excel" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+    </section>
+  </main>
+
+  <div id="imgModal" class="modal" onclick="closeModal()">
+    <div class="modal-inner" onclick="event.stopPropagation()">
+      <img id="modalImg" src="" alt="Screenshot preview" />
+      <div id="modalCaption" class="modal-caption"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentStatus = 'all';
+    function setStatusFilter(status, btn) {
+      currentStatus = status;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      applyFilters();
+    }
+    function applyFilters() {
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      document.querySelectorAll('.test-card, .nav-item').forEach(el => {
+        const matchStatus = currentStatus === 'all' || el.dataset.status === currentStatus;
+        const matchQuery = !q || (el.dataset.search || '').includes(q);
+        el.style.display = (matchStatus && matchQuery) ? '' : 'none';
+      });
+    }
+    function openModal(src, title) {
+      document.getElementById('modalImg').src = src;
+      document.getElementById('modalCaption').textContent = title;
+      document.getElementById('imgModal').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('imgModal').classList.remove('open');
+    }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team_6_RedBus - Extent Report</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --pass: #10b981;
+      --fail: #ef4444;
+      --skip: #f59e0b;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 300px;
+      background: #0b1120;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .brand {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 { margin: 0; font-size: 18px; color: var(--accent); }
+    .brand p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+    .sidebar-search { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    .sidebar-search input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .nav-list { overflow-y: auto; padding: 8px; flex: 1; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    .nav-item:hover { background: var(--surface); }
+    .nav-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-badge { font-size: 10px; color: var(--muted); background: var(--surface-2); padding: 2px 6px; border-radius: 999px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dot-passed { background: var(--pass); }
+    .dot-failed { background: var(--fail); }
+    .dot-skipped { background: var(--skip); }
+
+    .main { flex: 1; padding: 24px 32px; max-width: 1280px; }
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .header-bar h2 { margin: 0; font-size: 24px; }
+    .header-sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 28px; font-weight: 700; margin-top: 6px; }
+    .kpi-pass { color: var(--pass); }
+    .kpi-fail { color: var(--fail); }
+    .kpi-skip { color: var(--skip); }
+    .kpi-accent { color: var(--accent); }
+
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .panel h3 { margin: 0 0 14px; font-size: 15px; color: var(--muted); }
+    .donut-wrap { display: flex; align-items: center; gap: 18px; }
+    .donut {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: conic-gradient(#10b981 0deg 353.8983050847458deg, #ef4444 353.8983050847458deg 360.00000000000006deg, #f59e0b 360.00000000000006deg 360deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .donut::after {
+      content: "98.3%";
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .legend { font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; }
+    .browser-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .browser-name { font-weight: 600; text-transform: capitalize; }
+    .browser-counts { display: flex; gap: 12px; }
+    .c-pass { color: var(--pass); }
+    .c-fail { color: var(--fail); }
+    .c-skip { color: var(--skip); }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+    .filter-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .filter-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); font-weight: 600; }
+
+    .test-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .test-card.status-passed { border-left-color: var(--pass); }
+    .test-card.status-failed { border-left-color: var(--fail); }
+    .test-card.status-skipped { border-left-color: var(--skip); }
+
+    .test-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .test-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .test-title { margin: 0; font-size: 16px; }
+    .test-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+    .meta-chip { background: var(--surface-2); color: var(--muted); padding: 4px 10px; border-radius: 6px; font-size: 12px; }
+    .status-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+    .pill-passed { background: rgba(16, 185, 129, 0.16); color: var(--pass); }
+    .pill-failed { background: rgba(239, 68, 68, 0.16); color: var(--fail); }
+    .pill-skipped { background: rgba(245, 158, 11, 0.16); color: var(--skip); }
+    .test-desc { margin-top: 8px; font-size: 13px; color: var(--muted); }
+    .test-desc code { color: #cbd5e1; }
+
+    .error-details { margin-top: 12px; background: #0b1120; border: 1px solid #7f1d1d; border-radius: 8px; padding: 10px 12px; }
+    .error-details summary { cursor: pointer; font-weight: 600; color: #fca5a5; font-size: 13px; }
+    .error-message { margin-top: 10px; color: #fecaca; font-size: 13px; white-space: pre-wrap; }
+    .stack-trace { margin: 10px 0 0; padding: 10px; background: #020617; border-radius: 6px; color: #cbd5e1; font-size: 12px; overflow-x: auto; }
+
+    .screenshots-block { margin-top: 12px; }
+    .section-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; }
+    .screenshot-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+    .screenshot-card {
+      width: 220px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .screenshot-card img { width: 100%; height: 125px; object-fit: cover; display: block; }
+    .screenshot-card span { display: block; padding: 6px 8px; font-size: 11px; color: var(--accent); text-align: center; }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.88);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 24px;
+    }
+    .modal.open { display: flex; }
+    .modal-inner { max-width: 92vw; max-height: 92vh; text-align: center; }
+    .modal-inner img { max-width: 100%; max-height: 82vh; border-radius: 8px; border: 1px solid var(--border); }
+    .modal-caption { margin-top: 10px; font-size: 14px; color: var(--text); }
+
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .analytics-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>Team_6_RedBus</h1>
+      <p>RedBus Cucumber BDD Suite (chromium) - trains</p>
+    </div>
+    <div class="sidebar-search">
+      <input id="searchInput" type="text" placeholder="Search test cases..." oninput="applyFilters()" />
+    </div>
+    <nav class="nav-list">
+      
+        <a href="#tc-84" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="data table execution of tc_01 valid train search train booking - data table execution (@datatable @ts_train_001) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Data Table execution of TC_01 valid train search</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-85" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="data table execution of tc_02 same station validation train booking - data table execution (@datatable @ts_train_001) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Data Table execution of TC_02 same station validation</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-86" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="data table execution of tc_09 missing destination station train booking - data table execution (@datatable @ts_train_001) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Data Table execution of TC_09 missing destination station</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-87" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="data table execution of tc_10 beyond 60 days booking limit train booking - data table execution (@datatable @ts_train_001) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Data Table execution of TC_10 beyond 60 days booking limit</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-88" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="data table execution of tc_33 expired offers check train booking - data table execution (@datatable @ts_train_001) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Data Table execution of TC_33 expired offers check</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-89" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="data table execution of ts_train_002 station and quick date controls train booking - data table execution (@datatable @ts_train_002) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Data Table execution of TS_TRAIN_002 station and quick date controls</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-90" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="data table execution of ts_train_003 results, filters and sorting train booking - data table execution (@datatable @ts_train_003) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Data Table execution of TS_TRAIN_003 results, filters and sorting</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-91" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="data table execution of ts_train_004 pnr, live status and tools train booking - data table execution (@datatable @ts_train_004) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Data Table execution of TS_TRAIN_004 PNR, live status and tools</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-92" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="data table execution of ts_train_005 page info, banners and navigation train booking - data table execution (@datatable @ts_train_005) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Data Table execution of TS_TRAIN_005 page info, banners and navigation</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-93" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_01 from excel train booking - excel data driven execution (@excel_param @ts_train_001) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Parameterized execution of TC_01 from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-94" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_02 from excel train booking - excel data driven execution (@excel_param @ts_train_001) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Parameterized execution of TC_02 from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-95" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_09 from excel train booking - excel data driven execution (@excel_param @ts_train_001) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Parameterized execution of TC_09 from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-96" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_10 from excel train booking - excel data driven execution (@excel_param @ts_train_001) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Parameterized execution of TC_10 from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-97" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_33 from excel train booking - excel data driven execution (@excel_param @ts_train_001) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Parameterized execution of TC_33 from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-98" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_04 from excel train booking - excel data driven execution (@excel_param @ts_train_002) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Parameterized execution of TC_04 from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-99" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_05 from excel train booking - excel data driven execution (@excel_param @ts_train_002) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Parameterized execution of TC_05 from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-100" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_06 from excel train booking - excel data driven execution (@excel_param @ts_train_002) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Parameterized execution of TC_06 from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-101" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_07 from excel train booking - excel data driven execution (@excel_param @ts_train_002) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Parameterized execution of TC_07 from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-102" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_10_inv from excel train booking - excel data driven execution (@excel_param @ts_train_002) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Parameterized execution of TC_10_INV from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-103" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_11 from excel train booking - excel data driven execution (@excel_param @ts_train_003) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Parameterized execution of TC_11 from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-104" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_12 from excel train booking - excel data driven execution (@excel_param @ts_train_003) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Parameterized execution of TC_12 from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-105" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_14 from excel train booking - excel data driven execution (@excel_param @ts_train_003) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Parameterized execution of TC_14 from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-106" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_15 from excel train booking - excel data driven execution (@excel_param @ts_train_003) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Parameterized execution of TC_15 from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-107" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_19 from excel train booking - excel data driven execution (@excel_param @ts_train_003) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Parameterized execution of TC_19 from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-108" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_21 from excel train booking - excel data driven execution (@excel_param @ts_train_004) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Parameterized execution of TC_21 from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-109" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_24 from excel train booking - excel data driven execution (@excel_param @ts_train_004) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Parameterized execution of TC_24 from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-110" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_25 from excel train booking - excel data driven execution (@excel_param @ts_train_004) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Parameterized execution of TC_25 from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-111" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_27 from excel train booking - excel data driven execution (@excel_param @ts_train_004) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Parameterized execution of TC_27 from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-112" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_29 from excel train booking - excel data driven execution (@excel_param @ts_train_004) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Parameterized execution of TC_29 from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-113" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_36 from excel train booking - excel data driven execution (@excel_param @ts_train_005) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Parameterized execution of TC_36 from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-114" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_41 from excel train booking - excel data driven execution (@excel_param @ts_train_005) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Parameterized execution of TC_41 from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-115" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_46 from excel train booking - excel data driven execution (@excel_param @ts_train_005) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Parameterized execution of TC_46 from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-116" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_48 from excel train booking - excel data driven execution (@excel_param @ts_train_005) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Parameterized execution of TC_48 from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-117" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_49 from excel train booking - excel data driven execution (@excel_param @ts_train_005) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Parameterized execution of TC_49 from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-118" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify train search with valid source, destination, and journey date train booking - functional test scenarios (@functional_tc_01 @ts_train_001 @positive) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify train search with valid source, destination, and journey date</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-119" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify that the application prevents searching when source and destination stations are the same train booking - functional test scenarios (@functional_tc_02 @ts_train_001 @negative) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify that the application prevents searching when source and destination stations are the same</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-120" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="search trains without entering the destination station train booking - functional test scenarios (@functional_tc_09 @ts_train_001 @negative) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Search trains without entering the destination station</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-121" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="expired offers should not be shown on the train tickets page train booking - functional test scenarios (@functional_tc_33 @ts_train_001 @negative) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Expired offers should not be shown on the Train tickets page</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-122" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="dates beyond 60 days irctc booking limit should be disabled in the calendar train booking - functional test scenarios (@functional_tc_10 @ts_train_001 @negative) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Dates beyond 60 days IRCTC booking limit should be disabled in the calendar</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-123" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify swapping source and destination stations train booking - functional test scenarios (@functional_tc_04 @ts_train_002 @positive) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify swapping source and destination stations</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-124" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify selecting tomorrow quick date control train booking - functional test scenarios (@functional_tc_05 @ts_train_002 @positive) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify selecting Tomorrow quick date control</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-125" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify selecting day after quick date control train booking - functional test scenarios (@functional_tc_06 @ts_train_002 @positive) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify selecting Day After quick date control</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-126" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify station autocomplete suggestions appear while typing train booking - functional test scenarios (@functional_tc_07 @ts_train_002 @positive) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify station autocomplete suggestions appear while typing</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-127" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify handling of invalid station input train booking - functional test scenarios (@functional_tc_10_inv @ts_train_002 @negative) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify handling of invalid station input</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-128" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify train results header count on search results page train booking - functional test scenarios (@functional_tc_11 @ts_train_003 @positive) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify train results header count on search results page</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-129" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify train result card details are displayed train booking - functional test scenarios (@functional_tc_12 @ts_train_003 @positive) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify train result card details are displayed</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-130" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify filtering trains by ac 3 tier (3a) class train booking - functional test scenarios (@functional_tc_14 @ts_train_003 @positive) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify filtering trains by AC 3 Tier (3A) class</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-131" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify filtering trains by ladies quota train booking - functional test scenarios (@functional_tc_15 @ts_train_003 @positive) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify filtering trains by Ladies quota</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-132" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify sorting trains by duration train booking - functional test scenarios (@functional_tc_19 @ts_train_003 @positive) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify sorting trains by Duration</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-133" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify pnr status tool is accessible on trains page train booking - functional test scenarios (@functional_tc_21 @ts_train_004 @positive) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify PNR status tool is accessible on Trains page</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-134" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify check pnr status with empty input train booking - functional test scenarios (@functional_tc_24 @ts_train_004 @negative) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify Check PNR status with empty input</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-135" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify check pnr status with invalid/incomplete pnr number train booking - functional test scenarios (@functional_tc_25 @ts_train_004 @negative) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify Check PNR status with invalid/incomplete PNR number</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-136" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify live train status tool with train number train booking - functional test scenarios (@functional_tc_27 @ts_train_004 @positive) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify Live train status tool with train number</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-137" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify train schedule tool with train number train booking - functional test scenarios (@functional_tc_29 @ts_train_004 @positive) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify Train Schedule tool with train number</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-138" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify free cancellation information on trains page train booking - functional test scenarios (@functional_tc_36 @ts_train_005 @positive) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify Free Cancellation information on Trains page</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-139" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify train tickets section and navigation train booking - functional test scenarios (@functional_tc_41 @ts_train_005 @positive) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify Train tickets section and navigation</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-140" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify top train routes section on trains page train booking - functional test scenarios (@functional_tc_46 @ts_train_005 @positive) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify Top Train Routes section on Trains page</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-141" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify faq section on trains page train booking - functional test scenarios (@functional_tc_48 @ts_train_005 @positive) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify FAQ section on Trains page</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-142" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify values section on trains page train booking - functional test scenarios (@functional_tc_49 @ts_train_005 @positive) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify Values section on Trains page</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="header-bar">
+      <div>
+        <h2>RedBus Cucumber BDD Suite (chromium) - trains</h2>
+        <div class="header-sub">Executed on 2026-12-18 17:09:18 &bull; Total Duration: 18m 37.4s &bull; Browsers: chromium</div>
+      </div>
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Total Tests</div><div class="kpi-value">59</div></div>
+      <div class="kpi-card"><div class="kpi-label">Passed</div><div class="kpi-value kpi-pass">58</div></div>
+      <div class="kpi-card"><div class="kpi-label">Failed</div><div class="kpi-value kpi-fail">1</div></div>
+      <div class="kpi-card"><div class="kpi-label">Skipped</div><div class="kpi-value kpi-skip">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Pass Rate</div><div class="kpi-value kpi-accent">98.3%</div></div>
+      <div class="kpi-card"><div class="kpi-label">Duration</div><div class="kpi-value">18m 37.4s</div></div>
+    </section>
+
+    <section class="analytics-grid">
+      <div class="panel">
+        <h3>Execution Distribution</h3>
+        <div class="donut-wrap">
+          <div class="donut"></div>
+          <div class="legend">
+            <div class="legend-item"><span class="dot dot-passed"></span> Passed (58)</div>
+            <div class="legend-item"><span class="dot dot-failed"></span> Failed (1)</div>
+            <div class="legend-item"><span class="dot dot-skipped"></span> Skipped (0)</div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Browser Breakdown</h3>
+        
+        <div class="browser-row">
+          <div class="browser-name">chromium</div>
+          <div class="browser-counts">
+            <span class="c-total">Total: 59</span>
+            <span class="c-pass">Pass: 58</span>
+            <span class="c-fail">Fail: 1</span>
+            <span class="c-skip">Skip: 0</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="setStatusFilter('all', this)">All (59)</button>
+      <button class="filter-btn" onclick="setStatusFilter('passed', this)">Passed (58)</button>
+      <button class="filter-btn" onclick="setStatusFilter('failed', this)">Failed (1)</button>
+      <button class="filter-btn" onclick="setStatusFilter('skipped', this)">Skipped (0)</button>
+    </div>
+
+    <section id="testsContainer">
+      
+        <article id="tc-84" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="data table execution of tc_01 valid train search train booking - data table execution (@datatable @ts_train_001) bdd/features/trains/trainsearch_datatable.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Data Table execution of TC_01 valid train search</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 28.37s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Data Table Execution (@datatable @TS_TRAIN_001) &bull; <code>BDD/features/trains/trainSearch_datatable.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-85" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="data table execution of tc_02 same station validation train booking - data table execution (@datatable @ts_train_001) bdd/features/trains/trainsearch_datatable.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Data Table execution of TC_02 same station validation</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 25.54s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Data Table Execution (@datatable @TS_TRAIN_001) &bull; <code>BDD/features/trains/trainSearch_datatable.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-86" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="data table execution of tc_09 missing destination station train booking - data table execution (@datatable @ts_train_001) bdd/features/trains/trainsearch_datatable.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Data Table execution of TC_09 missing destination station</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 18.43s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Data Table Execution (@datatable @TS_TRAIN_001) &bull; <code>BDD/features/trains/trainSearch_datatable.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-87" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="data table execution of tc_10 beyond 60 days booking limit train booking - data table execution (@datatable @ts_train_001) bdd/features/trains/trainsearch_datatable.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Data Table execution of TC_10 beyond 60 days booking limit</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 3m 3.4s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Data Table Execution (@datatable @TS_TRAIN_001) &bull; <code>BDD/features/trains/trainSearch_datatable.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">function timed out, ensure the promise resolves within 180000 milliseconds</div>
+                 <pre class="stack-trace">Error: function timed out, ensure the promise resolves within 180000 milliseconds
+    at Timeout.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\@cucumber\cucumber\lib\time.js:31:20)
+    at listOnTimeout (node:internal/timers:685:17)
+    at process.processTimers (node:internal/timers:618:7)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Data_Table_execution_of_TC_10_beyond_60_days_booking_limit_chromium_1.png', 'Data Table execution of TC_10 beyond 60 days booking limit')">
+                     <img src="../screenshots/Data_Table_execution_of_TC_10_beyond_60_days_booking_limit_chromium_1.png" alt="Failure screenshot for Data Table execution of TC_10 beyond 60 days booking limit" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-88" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="data table execution of tc_33 expired offers check train booking - data table execution (@datatable @ts_train_001) bdd/features/trains/trainsearch_datatable.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Data Table execution of TC_33 expired offers check</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 9.56s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Data Table Execution (@datatable @TS_TRAIN_001) &bull; <code>BDD/features/trains/trainSearch_datatable.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-89" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="data table execution of ts_train_002 station and quick date controls train booking - data table execution (@datatable @ts_train_002) bdd/features/trains/trainsearch_datatable.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Data Table execution of TS_TRAIN_002 station and quick date controls</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 58.22s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Data Table Execution (@datatable @TS_TRAIN_002) &bull; <code>BDD/features/trains/trainSearch_datatable.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-90" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="data table execution of ts_train_003 results, filters and sorting train booking - data table execution (@datatable @ts_train_003) bdd/features/trains/trainsearch_datatable.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Data Table execution of TS_TRAIN_003 results, filters and sorting</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 57.03s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Data Table Execution (@datatable @TS_TRAIN_003) &bull; <code>BDD/features/trains/trainSearch_datatable.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-91" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="data table execution of ts_train_004 pnr, live status and tools train booking - data table execution (@datatable @ts_train_004) bdd/features/trains/trainsearch_datatable.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Data Table execution of TS_TRAIN_004 PNR, live status and tools</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 18.01s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Data Table Execution (@datatable @TS_TRAIN_004) &bull; <code>BDD/features/trains/trainSearch_datatable.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-92" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="data table execution of ts_train_005 page info, banners and navigation train booking - data table execution (@datatable @ts_train_005) bdd/features/trains/trainsearch_datatable.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Data Table execution of TS_TRAIN_005 page info, banners and navigation</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 15.60s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Data Table Execution (@datatable @TS_TRAIN_005) &bull; <code>BDD/features/trains/trainSearch_datatable.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-93" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_01 from excel train booking - excel data driven execution (@excel_param @ts_train_001) bdd/features/trains/trainsearch_excel.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Parameterized execution of TC_01 from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 15.50s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Excel Data Driven Execution (@excel_param @TS_TRAIN_001) &bull; <code>BDD/features/trains/trainSearch_excel.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-94" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_02 from excel train booking - excel data driven execution (@excel_param @ts_train_001) bdd/features/trains/trainsearch_excel.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Parameterized execution of TC_02 from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 14.53s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Excel Data Driven Execution (@excel_param @TS_TRAIN_001) &bull; <code>BDD/features/trains/trainSearch_excel.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-95" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_09 from excel train booking - excel data driven execution (@excel_param @ts_train_001) bdd/features/trains/trainsearch_excel.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Parameterized execution of TC_09 from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 10.89s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Excel Data Driven Execution (@excel_param @TS_TRAIN_001) &bull; <code>BDD/features/trains/trainSearch_excel.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-96" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_10 from excel train booking - excel data driven execution (@excel_param @ts_train_001) bdd/features/trains/trainsearch_excel.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Parameterized execution of TC_10 from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 1m 46.1s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Excel Data Driven Execution (@excel_param @TS_TRAIN_001) &bull; <code>BDD/features/trains/trainSearch_excel.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-97" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_33 from excel train booking - excel data driven execution (@excel_param @ts_train_001) bdd/features/trains/trainsearch_excel.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Parameterized execution of TC_33 from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 6.57s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Excel Data Driven Execution (@excel_param @TS_TRAIN_001) &bull; <code>BDD/features/trains/trainSearch_excel.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-98" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_04 from excel train booking - excel data driven execution (@excel_param @ts_train_002) bdd/features/trains/trainsearch_excel.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Parameterized execution of TC_04 from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 13.13s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Excel Data Driven Execution (@excel_param @TS_TRAIN_002) &bull; <code>BDD/features/trains/trainSearch_excel.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-99" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_05 from excel train booking - excel data driven execution (@excel_param @ts_train_002) bdd/features/trains/trainsearch_excel.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Parameterized execution of TC_05 from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 13.31s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Excel Data Driven Execution (@excel_param @TS_TRAIN_002) &bull; <code>BDD/features/trains/trainSearch_excel.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-100" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_06 from excel train booking - excel data driven execution (@excel_param @ts_train_002) bdd/features/trains/trainsearch_excel.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Parameterized execution of TC_06 from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 13.23s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Excel Data Driven Execution (@excel_param @TS_TRAIN_002) &bull; <code>BDD/features/trains/trainSearch_excel.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-101" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_07 from excel train booking - excel data driven execution (@excel_param @ts_train_002) bdd/features/trains/trainsearch_excel.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Parameterized execution of TC_07 from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 13.53s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Excel Data Driven Execution (@excel_param @TS_TRAIN_002) &bull; <code>BDD/features/trains/trainSearch_excel.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-102" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_10_inv from excel train booking - excel data driven execution (@excel_param @ts_train_002) bdd/features/trains/trainsearch_excel.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Parameterized execution of TC_10_INV from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 13.68s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Excel Data Driven Execution (@excel_param @TS_TRAIN_002) &bull; <code>BDD/features/trains/trainSearch_excel.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-103" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_11 from excel train booking - excel data driven execution (@excel_param @ts_train_003) bdd/features/trains/trainsearch_excel.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Parameterized execution of TC_11 from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 15.78s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Excel Data Driven Execution (@excel_param @TS_TRAIN_003) &bull; <code>BDD/features/trains/trainSearch_excel.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-104" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_12 from excel train booking - excel data driven execution (@excel_param @ts_train_003) bdd/features/trains/trainsearch_excel.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Parameterized execution of TC_12 from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 14.42s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Excel Data Driven Execution (@excel_param @TS_TRAIN_003) &bull; <code>BDD/features/trains/trainSearch_excel.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-105" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_14 from excel train booking - excel data driven execution (@excel_param @ts_train_003) bdd/features/trains/trainsearch_excel.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Parameterized execution of TC_14 from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 13.58s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Excel Data Driven Execution (@excel_param @TS_TRAIN_003) &bull; <code>BDD/features/trains/trainSearch_excel.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-106" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_15 from excel train booking - excel data driven execution (@excel_param @ts_train_003) bdd/features/trains/trainsearch_excel.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Parameterized execution of TC_15 from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 14.48s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Excel Data Driven Execution (@excel_param @TS_TRAIN_003) &bull; <code>BDD/features/trains/trainSearch_excel.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-107" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_19 from excel train booking - excel data driven execution (@excel_param @ts_train_003) bdd/features/trains/trainsearch_excel.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Parameterized execution of TC_19 from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 14.22s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Excel Data Driven Execution (@excel_param @TS_TRAIN_003) &bull; <code>BDD/features/trains/trainSearch_excel.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-108" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_21 from excel train booking - excel data driven execution (@excel_param @ts_train_004) bdd/features/trains/trainsearch_excel.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Parameterized execution of TC_21 from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 6.02s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Excel Data Driven Execution (@excel_param @TS_TRAIN_004) &bull; <code>BDD/features/trains/trainSearch_excel.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-109" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_24 from excel train booking - excel data driven execution (@excel_param @ts_train_004) bdd/features/trains/trainsearch_excel.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Parameterized execution of TC_24 from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 6.54s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Excel Data Driven Execution (@excel_param @TS_TRAIN_004) &bull; <code>BDD/features/trains/trainSearch_excel.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-110" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_25 from excel train booking - excel data driven execution (@excel_param @ts_train_004) bdd/features/trains/trainsearch_excel.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Parameterized execution of TC_25 from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 6.32s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Excel Data Driven Execution (@excel_param @TS_TRAIN_004) &bull; <code>BDD/features/trains/trainSearch_excel.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-111" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_27 from excel train booking - excel data driven execution (@excel_param @ts_train_004) bdd/features/trains/trainsearch_excel.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Parameterized execution of TC_27 from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 6.55s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Excel Data Driven Execution (@excel_param @TS_TRAIN_004) &bull; <code>BDD/features/trains/trainSearch_excel.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-112" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_29 from excel train booking - excel data driven execution (@excel_param @ts_train_004) bdd/features/trains/trainsearch_excel.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Parameterized execution of TC_29 from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 6.06s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Excel Data Driven Execution (@excel_param @TS_TRAIN_004) &bull; <code>BDD/features/trains/trainSearch_excel.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-113" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_36 from excel train booking - excel data driven execution (@excel_param @ts_train_005) bdd/features/trains/trainsearch_excel.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Parameterized execution of TC_36 from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 6.14s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Excel Data Driven Execution (@excel_param @TS_TRAIN_005) &bull; <code>BDD/features/trains/trainSearch_excel.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-114" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_41 from excel train booking - excel data driven execution (@excel_param @ts_train_005) bdd/features/trains/trainsearch_excel.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Parameterized execution of TC_41 from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 6.42s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Excel Data Driven Execution (@excel_param @TS_TRAIN_005) &bull; <code>BDD/features/trains/trainSearch_excel.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-115" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_46 from excel train booking - excel data driven execution (@excel_param @ts_train_005) bdd/features/trains/trainsearch_excel.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Parameterized execution of TC_46 from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 5.81s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Excel Data Driven Execution (@excel_param @TS_TRAIN_005) &bull; <code>BDD/features/trains/trainSearch_excel.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-116" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_48 from excel train booking - excel data driven execution (@excel_param @ts_train_005) bdd/features/trains/trainsearch_excel.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Parameterized execution of TC_48 from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 5.95s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Excel Data Driven Execution (@excel_param @TS_TRAIN_005) &bull; <code>BDD/features/trains/trainSearch_excel.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-117" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="parameterized execution of tc_49 from excel train booking - excel data driven execution (@excel_param @ts_train_005) bdd/features/trains/trainsearch_excel.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Parameterized execution of TC_49 from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 5.74s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Excel Data Driven Execution (@excel_param @TS_TRAIN_005) &bull; <code>BDD/features/trains/trainSearch_excel.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-118" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify train search with valid source, destination, and journey date train booking - functional test scenarios (@functional_tc_01 @ts_train_001 @positive) bdd/features/trains/trainsearch_functional.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify train search with valid source, destination, and journey date</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 16.49s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Functional Test Scenarios (@functional_tc_01 @TS_TRAIN_001 @positive) &bull; <code>BDD/features/trains/trainSearch_functional.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-119" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify that the application prevents searching when source and destination stations are the same train booking - functional test scenarios (@functional_tc_02 @ts_train_001 @negative) bdd/features/trains/trainsearch_functional.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify that the application prevents searching when source and destination stations are the same</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 15.38s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Functional Test Scenarios (@functional_tc_02 @TS_TRAIN_001 @negative) &bull; <code>BDD/features/trains/trainSearch_functional.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-120" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="search trains without entering the destination station train booking - functional test scenarios (@functional_tc_09 @ts_train_001 @negative) bdd/features/trains/trainsearch_functional.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Search trains without entering the destination station</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 12.40s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Functional Test Scenarios (@functional_tc_09 @TS_TRAIN_001 @negative) &bull; <code>BDD/features/trains/trainSearch_functional.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-121" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="expired offers should not be shown on the train tickets page train booking - functional test scenarios (@functional_tc_33 @ts_train_001 @negative) bdd/features/trains/trainsearch_functional.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Expired offers should not be shown on the Train tickets page</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 6.44s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Functional Test Scenarios (@functional_tc_33 @TS_TRAIN_001 @negative) &bull; <code>BDD/features/trains/trainSearch_functional.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-122" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="dates beyond 60 days irctc booking limit should be disabled in the calendar train booking - functional test scenarios (@functional_tc_10 @ts_train_001 @negative) bdd/features/trains/trainsearch_functional.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Dates beyond 60 days IRCTC booking limit should be disabled in the calendar</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 1m 50.5s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Functional Test Scenarios (@functional_tc_10 @TS_TRAIN_001 @negative) &bull; <code>BDD/features/trains/trainSearch_functional.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-123" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify swapping source and destination stations train booking - functional test scenarios (@functional_tc_04 @ts_train_002 @positive) bdd/features/trains/trainsearch_functional.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify swapping source and destination stations</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 11.67s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Functional Test Scenarios (@functional_tc_04 @TS_TRAIN_002 @positive) &bull; <code>BDD/features/trains/trainSearch_functional.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-124" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify selecting tomorrow quick date control train booking - functional test scenarios (@functional_tc_05 @ts_train_002 @positive) bdd/features/trains/trainsearch_functional.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify selecting Tomorrow quick date control</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 6.19s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Functional Test Scenarios (@functional_tc_05 @TS_TRAIN_002 @positive) &bull; <code>BDD/features/trains/trainSearch_functional.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-125" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify selecting day after quick date control train booking - functional test scenarios (@functional_tc_06 @ts_train_002 @positive) bdd/features/trains/trainsearch_functional.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify selecting Day After quick date control</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 6.31s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Functional Test Scenarios (@functional_tc_06 @TS_TRAIN_002 @positive) &bull; <code>BDD/features/trains/trainSearch_functional.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-126" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify station autocomplete suggestions appear while typing train booking - functional test scenarios (@functional_tc_07 @ts_train_002 @positive) bdd/features/trains/trainsearch_functional.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify station autocomplete suggestions appear while typing</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 8.80s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Functional Test Scenarios (@functional_tc_07 @TS_TRAIN_002 @positive) &bull; <code>BDD/features/trains/trainSearch_functional.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-127" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify handling of invalid station input train booking - functional test scenarios (@functional_tc_10_inv @ts_train_002 @negative) bdd/features/trains/trainsearch_functional.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify handling of invalid station input</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 14.30s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Functional Test Scenarios (@functional_tc_10_inv @TS_TRAIN_002 @negative) &bull; <code>BDD/features/trains/trainSearch_functional.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-128" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify train results header count on search results page train booking - functional test scenarios (@functional_tc_11 @ts_train_003 @positive) bdd/features/trains/trainsearch_functional.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify train results header count on search results page</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 16.47s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Functional Test Scenarios (@functional_tc_11 @TS_TRAIN_003 @positive) &bull; <code>BDD/features/trains/trainSearch_functional.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-129" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify train result card details are displayed train booking - functional test scenarios (@functional_tc_12 @ts_train_003 @positive) bdd/features/trains/trainsearch_functional.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify train result card details are displayed</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 15.13s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Functional Test Scenarios (@functional_tc_12 @TS_TRAIN_003 @positive) &bull; <code>BDD/features/trains/trainSearch_functional.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-130" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify filtering trains by ac 3 tier (3a) class train booking - functional test scenarios (@functional_tc_14 @ts_train_003 @positive) bdd/features/trains/trainsearch_functional.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify filtering trains by AC 3 Tier (3A) class</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 14.49s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Functional Test Scenarios (@functional_tc_14 @TS_TRAIN_003 @positive) &bull; <code>BDD/features/trains/trainSearch_functional.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-131" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify filtering trains by ladies quota train booking - functional test scenarios (@functional_tc_15 @ts_train_003 @positive) bdd/features/trains/trainsearch_functional.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify filtering trains by Ladies quota</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 15.43s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Functional Test Scenarios (@functional_tc_15 @TS_TRAIN_003 @positive) &bull; <code>BDD/features/trains/trainSearch_functional.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-132" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify sorting trains by duration train booking - functional test scenarios (@functional_tc_19 @ts_train_003 @positive) bdd/features/trains/trainsearch_functional.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify sorting trains by Duration</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 15.16s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Functional Test Scenarios (@functional_tc_19 @TS_TRAIN_003 @positive) &bull; <code>BDD/features/trains/trainSearch_functional.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-133" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify pnr status tool is accessible on trains page train booking - functional test scenarios (@functional_tc_21 @ts_train_004 @positive) bdd/features/trains/trainsearch_functional.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify PNR status tool is accessible on Trains page</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 6.26s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Functional Test Scenarios (@functional_tc_21 @TS_TRAIN_004 @positive) &bull; <code>BDD/features/trains/trainSearch_functional.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-134" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify check pnr status with empty input train booking - functional test scenarios (@functional_tc_24 @ts_train_004 @negative) bdd/features/trains/trainsearch_functional.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify Check PNR status with empty input</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 6.33s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Functional Test Scenarios (@functional_tc_24 @TS_TRAIN_004 @negative) &bull; <code>BDD/features/trains/trainSearch_functional.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-135" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify check pnr status with invalid/incomplete pnr number train booking - functional test scenarios (@functional_tc_25 @ts_train_004 @negative) bdd/features/trains/trainsearch_functional.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify Check PNR status with invalid/incomplete PNR number</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 7.22s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Functional Test Scenarios (@functional_tc_25 @TS_TRAIN_004 @negative) &bull; <code>BDD/features/trains/trainSearch_functional.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-136" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify live train status tool with train number train booking - functional test scenarios (@functional_tc_27 @ts_train_004 @positive) bdd/features/trains/trainsearch_functional.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify Live train status tool with train number</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 6.77s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Functional Test Scenarios (@functional_tc_27 @TS_TRAIN_004 @positive) &bull; <code>BDD/features/trains/trainSearch_functional.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-137" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify train schedule tool with train number train booking - functional test scenarios (@functional_tc_29 @ts_train_004 @positive) bdd/features/trains/trainsearch_functional.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify Train Schedule tool with train number</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 7.03s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Functional Test Scenarios (@functional_tc_29 @TS_TRAIN_004 @positive) &bull; <code>BDD/features/trains/trainSearch_functional.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-138" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify free cancellation information on trains page train booking - functional test scenarios (@functional_tc_36 @ts_train_005 @positive) bdd/features/trains/trainsearch_functional.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify Free Cancellation information on Trains page</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 5.88s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Functional Test Scenarios (@functional_tc_36 @TS_TRAIN_005 @positive) &bull; <code>BDD/features/trains/trainSearch_functional.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-139" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify train tickets section and navigation train booking - functional test scenarios (@functional_tc_41 @ts_train_005 @positive) bdd/features/trains/trainsearch_functional.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify Train tickets section and navigation</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 6.15s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Functional Test Scenarios (@functional_tc_41 @TS_TRAIN_005 @positive) &bull; <code>BDD/features/trains/trainSearch_functional.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-140" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify top train routes section on trains page train booking - functional test scenarios (@functional_tc_46 @ts_train_005 @positive) bdd/features/trains/trainsearch_functional.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify Top Train Routes section on Trains page</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 5.98s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Functional Test Scenarios (@functional_tc_46 @TS_TRAIN_005 @positive) &bull; <code>BDD/features/trains/trainSearch_functional.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-141" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify faq section on trains page train booking - functional test scenarios (@functional_tc_48 @ts_train_005 @positive) bdd/features/trains/trainsearch_functional.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify FAQ section on Trains page</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 5.94s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Functional Test Scenarios (@functional_tc_48 @TS_TRAIN_005 @positive) &bull; <code>BDD/features/trains/trainSearch_functional.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-142" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify values section on trains page train booking - functional test scenarios (@functional_tc_49 @ts_train_005 @positive) bdd/features/trains/trainsearch_functional.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify Values section on Trains page</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 6.04s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Functional Test Scenarios (@functional_tc_49 @TS_TRAIN_005 @positive) &bull; <code>BDD/features/trains/trainSearch_functional.feature</code></div>
+          
+          
+        </article>
+    </section>
+  </main>
+
+  <div id="imgModal" class="modal" onclick="closeModal()">
+    <div class="modal-inner" onclick="event.stopPropagation()">
+      <img id="modalImg" src="" alt="Screenshot preview" />
+      <div id="modalCaption" class="modal-caption"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentStatus = 'all';
+    function setStatusFilter(status, btn) {
+      currentStatus = status;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      applyFilters();
+    }
+    function applyFilters() {
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      document.querySelectorAll('.test-card, .nav-item').forEach(el => {
+        const matchStatus = currentStatus === 'all' || el.dataset.status === currentStatus;
+        const matchQuery = !q || (el.dataset.search || '').includes(q);
+        el.style.display = (matchStatus && matchQuery) ? '' : 'none';
+      });
+    }
+    function openModal(src, title) {
+      document.getElementById('modalImg').src = src;
+      document.getElementById('modalCaption').textContent = title;
+      document.getElementById('imgModal').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('imgModal').classList.remove('open');
+    }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+  </script>
+</body>
+</html>

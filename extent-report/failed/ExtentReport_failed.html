@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team_6_RedBus - Extent Report</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --pass: #10b981;
+      --fail: #ef4444;
+      --skip: #f59e0b;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 300px;
+      background: #0b1120;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .brand {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 { margin: 0; font-size: 18px; color: var(--accent); }
+    .brand p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+    .sidebar-search { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    .sidebar-search input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .nav-list { overflow-y: auto; padding: 8px; flex: 1; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    .nav-item:hover { background: var(--surface); }
+    .nav-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-badge { font-size: 10px; color: var(--muted); background: var(--surface-2); padding: 2px 6px; border-radius: 999px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dot-passed { background: var(--pass); }
+    .dot-failed { background: var(--fail); }
+    .dot-skipped { background: var(--skip); }
+
+    .main { flex: 1; padding: 24px 32px; max-width: 1280px; }
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .header-bar h2 { margin: 0; font-size: 24px; }
+    .header-sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 28px; font-weight: 700; margin-top: 6px; }
+    .kpi-pass { color: var(--pass); }
+    .kpi-fail { color: var(--fail); }
+    .kpi-skip { color: var(--skip); }
+    .kpi-accent { color: var(--accent); }
+
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .panel h3 { margin: 0 0 14px; font-size: 15px; color: var(--muted); }
+    .donut-wrap { display: flex; align-items: center; gap: 18px; }
+    .donut {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: conic-gradient(#10b981 0deg 0deg, #ef4444 0deg 360deg, #f59e0b 360deg 360deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .donut::after {
+      content: "0.0%";
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .legend { font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; }
+    .browser-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .browser-name { font-weight: 600; text-transform: capitalize; }
+    .browser-counts { display: flex; gap: 12px; }
+    .c-pass { color: var(--pass); }
+    .c-fail { color: var(--fail); }
+    .c-skip { color: var(--skip); }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+    .filter-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .filter-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); font-weight: 600; }
+
+    .test-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .test-card.status-passed { border-left-color: var(--pass); }
+    .test-card.status-failed { border-left-color: var(--fail); }
+    .test-card.status-skipped { border-left-color: var(--skip); }
+
+    .test-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .test-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .test-title { margin: 0; font-size: 16px; }
+    .test-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+    .meta-chip { background: var(--surface-2); color: var(--muted); padding: 4px 10px; border-radius: 6px; font-size: 12px; }
+    .status-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+    .pill-passed { background: rgba(16, 185, 129, 0.16); color: var(--pass); }
+    .pill-failed { background: rgba(239, 68, 68, 0.16); color: var(--fail); }
+    .pill-skipped { background: rgba(245, 158, 11, 0.16); color: var(--skip); }
+    .test-desc { margin-top: 8px; font-size: 13px; color: var(--muted); }
+    .test-desc code { color: #cbd5e1; }
+
+    .error-details { margin-top: 12px; background: #0b1120; border: 1px solid #7f1d1d; border-radius: 8px; padding: 10px 12px; }
+    .error-details summary { cursor: pointer; font-weight: 600; color: #fca5a5; font-size: 13px; }
+    .error-message { margin-top: 10px; color: #fecaca; font-size: 13px; white-space: pre-wrap; }
+    .stack-trace { margin: 10px 0 0; padding: 10px; background: #020617; border-radius: 6px; color: #cbd5e1; font-size: 12px; overflow-x: auto; }
+
+    .screenshots-block { margin-top: 12px; }
+    .section-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; }
+    .screenshot-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+    .screenshot-card {
+      width: 220px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .screenshot-card img { width: 100%; height: 125px; object-fit: cover; display: block; }
+    .screenshot-card span { display: block; padding: 6px 8px; font-size: 11px; color: var(--accent); text-align: center; }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.88);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 24px;
+    }
+    .modal.open { display: flex; }
+    .modal-inner { max-width: 92vw; max-height: 92vh; text-align: center; }
+    .modal-inner img { max-width: 100%; max-height: 82vh; border-radius: 8px; border: 1px solid var(--border); }
+    .modal-caption { margin-top: 10px; font-size: 14px; color: var(--text); }
+
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .analytics-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>Team_6_RedBus</h1>
+      <p>RedBus Cucumber BDD Suite (chromium) - Failed Cases</p>
+    </div>
+    <div class="sidebar-search">
+      <input id="searchInput" type="text" placeholder="Search test cases..." oninput="applyFilters()" />
+    </div>
+    <nav class="nav-list">
+      
+        <a href="#tc-5" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="verify booking summary and fare breakup details booking summary and payment validation (@buses @219 @tc_61 @positive @static) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Verify Booking Summary and Fare Breakup details</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-6" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="apply an invalid coupon code on payment page booking summary and payment validation (@buses @220 @tc_62 @negative @static) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Apply an invalid coupon code on Payment page</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-7" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="validate multiple coupon codes from excel sheet booking summary and payment validation (@buses @221 @tc_63 @ddt @excel) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Validate multiple coupon codes from Excel sheet</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-8" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="validate gift card code and pin inputs booking summary and payment validation (@buses @222 @tc_64 @parameterized) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Validate Gift Card code and PIN inputs</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-9" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="validate credit or debit card fields using excel data booking summary and payment validation (@buses @223 @tc_65 @ddt @excel @negative) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Validate Credit or Debit Card fields using Excel data</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-12" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="search buses using valid source and destination bus search (@buses @203 @tc_01 @positive) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Search buses using valid source and destination</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-14" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="submit valid details for one passenger passenger details validation (@buses @214 @tc_51 @positive @static) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Submit valid details for one passenger</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-16" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="submit incomplete details for multiple passengers passenger details validation (@buses @216 @tc_53 @negative @ddt) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Submit incomplete details for multiple passengers</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-22" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="select seats from different decks redbus seat booking (@buses @208 @tc33) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Select seats from different decks</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-23" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="check seat layout redbus seat booking (@buses @209 @tc34) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Check seat layout</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-24" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="select upi as the hotel payment method redbus hotel booking and payment (@ht_20 @bdd @positive) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Select UPI as the hotel payment method</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-25" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="open details for a selected pune hotel redbus hotel details (@ht_15 @bdd @positive) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Open details for a selected Pune hotel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-26" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="filter pune hotel results to 4 stars and above redbus hotel search and filters (@ht_25 @bdd @positive) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Filter Pune hotel results to 4 stars and above</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-27" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="filter pune hotel results using excel rating data redbus hotel search and filters (@ht_26 @bdd @excel @data-driven @parameterized) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Filter Pune hotel results using Excel rating data</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-28" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="increase the number of hotel rooms hotel rooms and guests (@ht_10 @bdd @positive) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Increase the number of hotel rooms</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-30" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="search hotels in multiple cities redbus hotel search (@tc_002 @parameterized @positive) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Search hotels in multiple cities</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-31" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="search pune hotels with valid dates and two adults redbus hotel search (@tc_003 @positive) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Search Pune hotels with valid dates and two adults</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-33" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="complete a valid hotel search using bdd redbus hotel search (@tc_005 @bdd @positive) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Complete a valid hotel search using BDD</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-34" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="search hotel cities loaded from excel redbus hotel search (@tc_006 @bdd @excel @data-driven @parameterized) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Search hotel cities loaded from Excel</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-58" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="tc_careers_01 search for deputy manager - finance and verify 1 open roles redbus careers open roles search, filters &amp; darwinbox application (@careers @101) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">TC_Careers_01 Search for Deputy Manager - Finance and verify 1 Open roles</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-62" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="tc_careers_05 data-driven validation of 4 filter combinations from json redbus careers open roles search, filters &amp; darwinbox application (@careers @datadriven @105) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">TC_Careers_05 Data-driven validation of 4 filter combinations from JSON</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-68" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="verify invalid pnr error when ordering biryani order food on irctc ecatering from redbus railways (@orderfood @121) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Verify Invalid PNR error when ordering Biryani</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-71" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="verify pnr prompt when ordering via important stations (nagpur) order food on irctc ecatering from redbus railways (@orderfood @124) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Verify PNR prompt when ordering via Important Stations (Nagpur)</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-81" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="tc03 - verify train availability for patna junction from railway stations railway information, premium tatkal, railway stations &amp; tatkal booking on redrail (@positive @railwayinfo @143) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">TC03 - Verify train availability for Patna Junction from Railway Stations</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-82" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="tc04 - verify train availability for howrah junction from railway stations railway information, premium tatkal, railway stations &amp; tatkal booking on redrail (@positive @railwayinfo @144) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">TC04 - Verify train availability for Howrah Junction from Railway Stations</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-87" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="data table execution of tc_10 beyond 60 days booking limit train booking - data table execution (@datatable @ts_train_001) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Data Table execution of TC_10 beyond 60 days booking limit</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="header-bar">
+      <div>
+        <h2>RedBus Cucumber BDD Suite (chromium) - Failed Cases</h2>
+        <div class="header-sub">Executed on 2026-12-18 17:09:18 &bull; Total Duration: 19m 20.2s &bull; Browsers: chromium</div>
+      </div>
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Total Tests</div><div class="kpi-value">26</div></div>
+      <div class="kpi-card"><div class="kpi-label">Passed</div><div class="kpi-value kpi-pass">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Failed</div><div class="kpi-value kpi-fail">26</div></div>
+      <div class="kpi-card"><div class="kpi-label">Skipped</div><div class="kpi-value kpi-skip">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Pass Rate</div><div class="kpi-value kpi-accent">0.0%</div></div>
+      <div class="kpi-card"><div class="kpi-label">Duration</div><div class="kpi-value">19m 20.2s</div></div>
+    </section>
+
+    <section class="analytics-grid">
+      <div class="panel">
+        <h3>Execution Distribution</h3>
+        <div class="donut-wrap">
+          <div class="donut"></div>
+          <div class="legend">
+            <div class="legend-item"><span class="dot dot-passed"></span> Passed (0)</div>
+            <div class="legend-item"><span class="dot dot-failed"></span> Failed (26)</div>
+            <div class="legend-item"><span class="dot dot-skipped"></span> Skipped (0)</div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Browser Breakdown</h3>
+        
+        <div class="browser-row">
+          <div class="browser-name">chromium</div>
+          <div class="browser-counts">
+            <span class="c-total">Total: 26</span>
+            <span class="c-pass">Pass: 0</span>
+            <span class="c-fail">Fail: 26</span>
+            <span class="c-skip">Skip: 0</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="setStatusFilter('all', this)">All (26)</button>
+      <button class="filter-btn" onclick="setStatusFilter('passed', this)">Passed (0)</button>
+      <button class="filter-btn" onclick="setStatusFilter('failed', this)">Failed (26)</button>
+      <button class="filter-btn" onclick="setStatusFilter('skipped', this)">Skipped (0)</button>
+    </div>
+
+    <section id="testsContainer">
+      
+        <article id="tc-5" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="verify booking summary and fare breakup details booking summary and payment validation (@buses @219 @tc_61 @positive @static) bdd/features/buses/bookingsummarypayment.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Verify Booking Summary and Fare Breakup details</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 1m 47.9s</span>
+            </div>
+          </div>
+          <div class="test-desc">Booking Summary and Payment Validation (@Buses @219 @TC_61 @Positive @Static) &bull; <code>BDD/features/buses/BookingSummaryPayment.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">locator.click: Timeout 90000ms exceeded.
+Call log:
+  - waiting for getByText(&#39;Male&#39;, { exact: true }).first().locator(&#39;xpath=ancestor::*[@role=&quot;radio&quot;][1]&#39;)</div>
+                 <pre class="stack-trace">locator.click: Timeout 90000ms exceeded.
+Call log:
+  - waiting for getByText(&#39;Male&#39;, { exact: true }).first().locator(&#39;xpath=ancestor::*[@role=&quot;radio&quot;][1]&#39;)
+
+    at PassengerDetailsActions.fillPassenger (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\PassengerDetailsActions.js:56:65)
+    at async PassengerDetailsActions.enterValidSinglePassengerDetails (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\PassengerDetailsActions.js:69:9)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\buses\PassengerDetails.steps.js:70:5)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Verify_Booking_Summary_and_Fare_Breakup_details_chromium_1.png', 'Verify Booking Summary and Fare Breakup details')">
+                     <img src="../screenshots/Verify_Booking_Summary_and_Fare_Breakup_details_chromium_1.png" alt="Failure screenshot for Verify Booking Summary and Fare Breakup details" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-6" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="apply an invalid coupon code on payment page booking summary and payment validation (@buses @220 @tc_62 @negative @static) bdd/features/buses/bookingsummarypayment.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Apply an invalid coupon code on Payment page</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 1m 55.6s</span>
+            </div>
+          </div>
+          <div class="test-desc">Booking Summary and Payment Validation (@Buses @220 @TC_62 @Negative @Static) &bull; <code>BDD/features/buses/BookingSummaryPayment.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">locator.click: Timeout 90000ms exceeded.
+Call log:
+  - waiting for getByText(&#39;Male&#39;, { exact: true }).first().locator(&#39;xpath=ancestor::*[@role=&quot;radio&quot;][1]&#39;)</div>
+                 <pre class="stack-trace">locator.click: Timeout 90000ms exceeded.
+Call log:
+  - waiting for getByText(&#39;Male&#39;, { exact: true }).first().locator(&#39;xpath=ancestor::*[@role=&quot;radio&quot;][1]&#39;)
+
+    at PassengerDetailsActions.fillPassenger (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\PassengerDetailsActions.js:56:65)
+    at async PassengerDetailsActions.enterValidSinglePassengerDetails (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\PassengerDetailsActions.js:69:9)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\buses\PassengerDetails.steps.js:70:5)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Apply_an_invalid_coupon_code_on_Payment_page_chromium_1.png', 'Apply an invalid coupon code on Payment page')">
+                     <img src="../screenshots/Apply_an_invalid_coupon_code_on_Payment_page_chromium_1.png" alt="Failure screenshot for Apply an invalid coupon code on Payment page" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-7" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="validate multiple coupon codes from excel sheet booking summary and payment validation (@buses @221 @tc_63 @ddt @excel) bdd/features/buses/bookingsummarypayment.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Validate multiple coupon codes from Excel sheet</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 1m 50.8s</span>
+            </div>
+          </div>
+          <div class="test-desc">Booking Summary and Payment Validation (@Buses @221 @TC_63 @DDT @Excel) &bull; <code>BDD/features/buses/BookingSummaryPayment.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">locator.click: Timeout 90000ms exceeded.
+Call log:
+  - waiting for getByText(&#39;Male&#39;, { exact: true }).first().locator(&#39;xpath=ancestor::*[@role=&quot;radio&quot;][1]&#39;)</div>
+                 <pre class="stack-trace">locator.click: Timeout 90000ms exceeded.
+Call log:
+  - waiting for getByText(&#39;Male&#39;, { exact: true }).first().locator(&#39;xpath=ancestor::*[@role=&quot;radio&quot;][1]&#39;)
+
+    at PassengerDetailsActions.fillPassenger (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\PassengerDetailsActions.js:56:65)
+    at async PassengerDetailsActions.enterValidSinglePassengerDetails (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\PassengerDetailsActions.js:69:9)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\buses\PassengerDetails.steps.js:70:5)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Validate_multiple_coupon_codes_from_Excel_sheet_chromium_1.png', 'Validate multiple coupon codes from Excel sheet')">
+                     <img src="../screenshots/Validate_multiple_coupon_codes_from_Excel_sheet_chromium_1.png" alt="Failure screenshot for Validate multiple coupon codes from Excel sheet" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-8" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="validate gift card code and pin inputs booking summary and payment validation (@buses @222 @tc_64 @parameterized) bdd/features/buses/bookingsummarypayment.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Validate Gift Card code and PIN inputs</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 106ms</span>
+            </div>
+          </div>
+          <div class="test-desc">Booking Summary and Payment Validation (@Buses @222 @TC_64 @Parameterized) &bull; <code>BDD/features/buses/BookingSummaryPayment.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">EPERM, Permission denied: &#39;C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\reports\chromium\BookingSummaryPayment\Validate_Gift_Card_code_and_PIN_inputs\videos&#39;</div>
+                 <pre class="stack-trace">Error: EPERM, Permission denied: &#39;C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\reports\chromium\BookingSummaryPayment\Validate_Gift_Card_code_and_PIN_inputs\videos&#39;
+    at Object.rmSync (node:fs:1282:18)
+    at World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\Hooks\hooks.js:66:6)</pre>
+               </details>
+          
+        </article>
+        <article id="tc-9" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="validate credit or debit card fields using excel data booking summary and payment validation (@buses @223 @tc_65 @ddt @excel @negative) bdd/features/buses/bookingsummarypayment.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Validate Credit or Debit Card fields using Excel data</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 23.95s</span>
+            </div>
+          </div>
+          <div class="test-desc">Booking Summary and Payment Validation (@Buses @223 @TC_65 @DDT @Excel @Negative) &bull; <code>BDD/features/buses/BookingSummaryPayment.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">expect(locator).toBeVisible() failed
+
+Locator: getByText(&#39;redDeal&#39;, { exact: true })
+Expected: visible
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+  - Expect &quot;toBeVisible&quot; getByText(&#39;redDeal&#39;, { exact: true }) with timeout 5000ms
+  - waiting for getByText(&#39;redDeal&#39;, { exact: true })</div>
+                 <pre class="stack-trace">Error: expect(locator).toBeVisible() failed
+
+Locator: getByText(&#39;redDeal&#39;, { exact: true })
+Expected: visible
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+  - Expect &quot;toBeVisible&quot; getByText(&#39;redDeal&#39;, { exact: true }) with timeout 5000ms
+  - waiting for getByText(&#39;redDeal&#39;, { exact: true })
+
+    at captureRawStack (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright-core\lib\coreBundle.js:9650:17)
+    at callMatcherAsStep (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright\lib\matchers\expect.js:13346:57)
+    at Object.toBeVisible (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright\lib\matchers\expect.js:13338:23)
+    at PaymentSummaryActions.verifyFareBreakupDetails (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\PaymentSummaryActions.js:41:45)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\buses\BookingSummaryPayment.steps.js:17:5)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Validate_Credit_or_Debit_Card_fields_using_Excel_data_chromium_1.png', 'Validate Credit or Debit Card fields using Excel data')">
+                     <img src="../screenshots/Validate_Credit_or_Debit_Card_fields_using_Excel_data_chromium_1.png" alt="Failure screenshot for Validate Credit or Debit Card fields using Excel data" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-12" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="search buses using valid source and destination bus search (@buses @203 @tc_01 @positive) bdd/features/buses/bussearch.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Search buses using valid source and destination</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 109ms</span>
+            </div>
+          </div>
+          <div class="test-desc">Bus Search (@Buses @203 @TC_01 @Positive) &bull; <code>BDD/features/buses/BusSearch.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">EPERM, Permission denied: &#39;C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\reports\chromium\BusSearch\Search_buses_using_valid_source_and_destination\videos&#39;</div>
+                 <pre class="stack-trace">Error: EPERM, Permission denied: &#39;C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\reports\chromium\BusSearch\Search_buses_using_valid_source_and_destination\videos&#39;
+    at Object.rmSync (node:fs:1282:18)
+    at World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\Hooks\hooks.js:66:6)</pre>
+               </details>
+          
+        </article>
+        <article id="tc-14" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="submit valid details for one passenger passenger details validation (@buses @214 @tc_51 @positive @static) bdd/features/buses/passengerdetails.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Submit valid details for one passenger</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 35.42s</span>
+            </div>
+          </div>
+          <div class="test-desc">Passenger Details Validation (@Buses @214 @TC_51 @Positive @Static) &bull; <code>BDD/features/buses/PassengerDetails.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">locator.click: Target page, context or browser has been closed
+Call log:
+  - waiting for getByText(&#39;Male&#39;, { exact: true }).first().locator(&#39;xpath=ancestor::*[@role=&quot;radio&quot;][1]&#39;)
+    - waiting for &quot;https://www.redbus.in/paymentDetails&quot; navigation to finish...
+    - navigated to &quot;https://www.redbus.in/paymentDetails&quot;</div>
+                 <pre class="stack-trace">locator.click: Target page, context or browser has been closed
+Call log:
+  - waiting for getByText(&#39;Male&#39;, { exact: true }).first().locator(&#39;xpath=ancestor::*[@role=&quot;radio&quot;][1]&#39;)
+    - waiting for &quot;https://www.redbus.in/paymentDetails&quot; navigation to finish...
+    - navigated to &quot;https://www.redbus.in/paymentDetails&quot;
+
+    at PassengerDetailsActions.fillPassenger (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\PassengerDetailsActions.js:56:65)
+    at async PassengerDetailsActions.enterValidSinglePassengerDetails (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\PassengerDetailsActions.js:69:9)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\buses\PassengerDetails.steps.js:70:5)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Submit_valid_details_for_one_passenger_chromium_1.png', 'Submit valid details for one passenger')">
+                     <img src="../screenshots/Submit_valid_details_for_one_passenger_chromium_1.png" alt="Failure screenshot for Submit valid details for one passenger" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-16" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="submit incomplete details for multiple passengers passenger details validation (@buses @216 @tc_53 @negative @ddt) bdd/features/buses/passengerdetails.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Submit incomplete details for multiple passengers</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 1m 26.4s</span>
+            </div>
+          </div>
+          <div class="test-desc">Passenger Details Validation (@Buses @216 @TC_53 @Negative @DDT) &bull; <code>BDD/features/buses/PassengerDetails.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">locator.click: Target page, context or browser has been closed
+Call log:
+  - waiting for getByText(&#39;Female&#39;, { exact: true }).nth(1).locator(&#39;xpath=ancestor::*[@role=&quot;radio&quot;][1]&#39;)</div>
+                 <pre class="stack-trace">locator.click: Target page, context or browser has been closed
+Call log:
+  - waiting for getByText(&#39;Female&#39;, { exact: true }).nth(1).locator(&#39;xpath=ancestor::*[@role=&quot;radio&quot;][1]&#39;)
+
+    at PassengerDetailsActions.fillPassenger (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\PassengerDetailsActions.js:56:65)
+    at async PassengerDetailsActions.enterMultiplePassengersDetails (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\PassengerDetailsActions.js:80:13)
+    at async PassengerDetailsActions.enterPassengerDetailsFromExcel (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\PassengerDetailsActions.js:91:9)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\buses\PassengerDetails.steps.js:76:5)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Submit_incomplete_details_for_multiple_passengers_chromium_1.png', 'Submit incomplete details for multiple passengers')">
+                     <img src="../screenshots/Submit_incomplete_details_for_multiple_passengers_chromium_1.png" alt="Failure screenshot for Submit incomplete details for multiple passengers" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-22" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="select seats from different decks redbus seat booking (@buses @208 @tc33) bdd/features/buses/seatbooking.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Select seats from different decks</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 26.34s</span>
+            </div>
+          </div>
+          <div class="test-desc">RedBus Seat Booking (@Buses @208 @TC33) &bull; <code>BDD/features/buses/SeatBooking.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">expect(locator).toBeVisible() failed
+
+Locator: locator(&#39;//*[contains(@aria-label,&quot;Seat number UD1,&quot;) and contains(@aria-label,&quot;availability available&quot;)]&#39;).first()
+Expected: visible
+Timeout: 10000ms
+Error: element(s) not found
+
+Call log:
+  - Expect &quot;toBeVisible&quot; locator(&#39;//*[contains(@aria-label,&quot;Seat number UD1,&quot;) and contains(@aria-label,&quot;availability available&quot;)]&#39;).first() with timeout 10000ms
+  - waiting for locator(&#39;//*[contains(@aria-label,&quot;Seat number UD1,&quot;) and contains(@aria-label,&quot;availability available&quot;)]&#39;).first()</div>
+                 <pre class="stack-trace">Error: expect(locator).toBeVisible() failed
+
+Locator: locator(&#39;//*[contains(@aria-label,&quot;Seat number UD1,&quot;) and contains(@aria-label,&quot;availability available&quot;)]&#39;).first()
+Expected: visible
+Timeout: 10000ms
+Error: element(s) not found
+
+Call log:
+  - Expect &quot;toBeVisible&quot; locator(&#39;//*[contains(@aria-label,&quot;Seat number UD1,&quot;) and contains(@aria-label,&quot;availability available&quot;)]&#39;).first() with timeout 10000ms
+  - waiting for locator(&#39;//*[contains(@aria-label,&quot;Seat number UD1,&quot;) and contains(@aria-label,&quot;availability available&quot;)]&#39;).first()
+
+    at captureRawStack (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright-core\lib\coreBundle.js:9650:17)
+    at callMatcherAsStep (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright\lib\matchers\expect.js:13346:57)
+    at Object.toBeVisible (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright\lib\matchers\expect.js:13338:23)
+    at SeatBookingActions.selectDeckSeat (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\SeatBookingActions.js:131:35)
+    at World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\buses\SeatBooking.steps.js:50:32)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Select_seats_from_different_decks_chromium_1.png', 'Select seats from different decks')">
+                     <img src="../screenshots/Select_seats_from_different_decks_chromium_1.png" alt="Failure screenshot for Select seats from different decks" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-23" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="check seat layout redbus seat booking (@buses @209 @tc34) bdd/features/buses/seatbooking.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Check seat layout</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: buses</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 26.42s</span>
+            </div>
+          </div>
+          <div class="test-desc">RedBus Seat Booking (@Buses @209 @TC34) &bull; <code>BDD/features/buses/SeatBooking.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">expect(locator).toBeVisible() failed
+
+Locator: getByText(&#39;Lower deck&#39;, { exact: true })
+Expected: visible
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+  - Expect &quot;toBeVisible&quot; getByText(&#39;Lower deck&#39;, { exact: true }) with timeout 5000ms
+  - waiting for getByText(&#39;Lower deck&#39;, { exact: true })</div>
+                 <pre class="stack-trace">Error: expect(locator).toBeVisible() failed
+
+Locator: getByText(&#39;Lower deck&#39;, { exact: true })
+Expected: visible
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+  - Expect &quot;toBeVisible&quot; getByText(&#39;Lower deck&#39;, { exact: true }) with timeout 5000ms
+  - waiting for getByText(&#39;Lower deck&#39;, { exact: true })
+
+    at captureRawStack (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright-core\lib\coreBundle.js:9650:17)
+    at callMatcherAsStep (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright\lib\matchers\expect.js:13346:57)
+    at Object.toBeVisible (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright\lib\matchers\expect.js:13338:23)
+    at SeatBookingActions.verifyDecksAndAvailableSeats (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\buses\SeatBookingActions.js:95:47)
+    at World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\buses\SeatBooking.steps.js:58:32)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Check_seat_layout_chromium_1.png', 'Check seat layout')">
+                     <img src="../screenshots/Check_seat_layout_chromium_1.png" alt="Failure screenshot for Check seat layout" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-24" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="select upi as the hotel payment method redbus hotel booking and payment (@ht_20 @bdd @positive) bdd/features/hotels2/hotelbooking.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Select UPI as the hotel payment method</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: hotels2</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 11.28s</span>
+            </div>
+          </div>
+          <div class="test-desc">RedBus Hotel Booking and Payment (@HT_20 @BDD @Positive) &bull; <code>BDD/features/hotels2/hotelBooking.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">this.base.getAttribute is not a function</div>
+                 <pre class="stack-trace">TypeError: this.base.getAttribute is not a function
+    at HotelSearchAction.selectCity (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelSearchAction.js:35:46)
+    at async HotelSearchAction.searchHotelsForCity (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelSearchAction.js:262:5)
+    at async HotelAction.openGuestDetailsForm (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelAction.js:253:5)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\hotels2\hotelBookingSteps.js:5:3)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Select_UPI_as_the_hotel_payment_method_chromium_1.png', 'Select UPI as the hotel payment method')">
+                     <img src="../screenshots/Select_UPI_as_the_hotel_payment_method_chromium_1.png" alt="Failure screenshot for Select UPI as the hotel payment method" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-25" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="open details for a selected pune hotel redbus hotel details (@ht_15 @bdd @positive) bdd/features/hotels2/hoteldetails.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Open details for a selected Pune hotel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: hotels2</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 9.07s</span>
+            </div>
+          </div>
+          <div class="test-desc">RedBus Hotel Details (@HT_15 @BDD @Positive) &bull; <code>BDD/features/hotels2/hotelDetails.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">this.base.getAttribute is not a function</div>
+                 <pre class="stack-trace">TypeError: this.base.getAttribute is not a function
+    at HotelSearchAction.selectCity (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelSearchAction.js:35:46)
+    at async HotelSearchAction.searchHotelsForCity (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelSearchAction.js:262:5)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\hotels2\hotelDetailsSteps.js:5:34)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Open_details_for_a_selected_Pune_hotel_chromium_1.png', 'Open details for a selected Pune hotel')">
+                     <img src="../screenshots/Open_details_for_a_selected_Pune_hotel_chromium_1.png" alt="Failure screenshot for Open details for a selected Pune hotel" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-26" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="filter pune hotel results to 4 stars and above redbus hotel search and filters (@ht_25 @bdd @positive) bdd/features/hotels2/hotelfilters.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Filter Pune hotel results to 4 stars and above</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: hotels2</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 14.07s</span>
+            </div>
+          </div>
+          <div class="test-desc">RedBus Hotel Search and Filters (@HT_25 @BDD @Positive) &bull; <code>BDD/features/hotels2/hotelFilters.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">this.base.isVisible is not a function</div>
+                 <pre class="stack-trace">TypeError: this.base.isVisible is not a function
+    at HotelSearchAction.selectDateRange (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelSearchAction.js:94:27)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processImmediate (node:internal/timers:541:9)
+    at async HotelAction.searchHotelsByName (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelAction.js:61:5)
+    at async HotelAction.openHotelResults (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelAction.js:128:5)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\hotels2\hotelFilterSteps.js:5:3)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Filter_Pune_hotel_results_to_4_stars_and_above_chromium_1.png', 'Filter Pune hotel results to 4 stars and above')">
+                     <img src="../screenshots/Filter_Pune_hotel_results_to_4_stars_and_above_chromium_1.png" alt="Failure screenshot for Filter Pune hotel results to 4 stars and above" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-27" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="filter pune hotel results using excel rating data redbus hotel search and filters (@ht_26 @bdd @excel @data-driven @parameterized) bdd/features/hotels2/hotelfilters.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Filter Pune hotel results using Excel rating data</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: hotels2</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 9.83s</span>
+            </div>
+          </div>
+          <div class="test-desc">RedBus Hotel Search and Filters (@HT_26 @BDD @excel @data-driven @Parameterized) &bull; <code>BDD/features/hotels2/hotelFilters.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">this.base.isVisible is not a function</div>
+                 <pre class="stack-trace">TypeError: this.base.isVisible is not a function
+    at HotelSearchAction.selectDateRange (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelSearchAction.js:94:27)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processImmediate (node:internal/timers:541:9)
+    at async HotelAction.searchHotelsByName (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelAction.js:61:5)
+    at async HotelAction.openHotelResults (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelAction.js:128:5)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\hotels2\hotelFilterSteps.js:5:3)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Filter_Pune_hotel_results_using_Excel_rating_data_chromium_1.png', 'Filter Pune hotel results using Excel rating data')">
+                     <img src="../screenshots/Filter_Pune_hotel_results_using_Excel_rating_data_chromium_1.png" alt="Failure screenshot for Filter Pune hotel results using Excel rating data" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-28" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="increase the number of hotel rooms hotel rooms and guests (@ht_10 @bdd @positive) bdd/features/hotels2/hotelguests.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Increase the number of hotel rooms</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: hotels2</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 5.54s</span>
+            </div>
+          </div>
+          <div class="test-desc">Hotel rooms and guests (@HT_10 @BDD @Positive) &bull; <code>BDD/features/hotels2/hotelGuests.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">this.hotelAction.openGuestsDialog is not a function</div>
+                 <pre class="stack-trace">TypeError: this.hotelAction.openGuestsDialog is not a function
+    at World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\hotels2\hotelGuestSteps.js:6:26)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processImmediate (node:internal/timers:541:9)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Increase_the_number_of_hotel_rooms_chromium_1.png', 'Increase the number of hotel rooms')">
+                     <img src="../screenshots/Increase_the_number_of_hotel_rooms_chromium_1.png" alt="Failure screenshot for Increase the number of hotel rooms" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-30" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="search hotels in multiple cities redbus hotel search (@tc_002 @parameterized @positive) bdd/features/hotels2/hotelsearch.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Search hotels in multiple cities</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: hotels2</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 10.44s</span>
+            </div>
+          </div>
+          <div class="test-desc">RedBus Hotel Search (@TC_002 @Parameterized @Positive) &bull; <code>BDD/features/hotels2/hotelSearch.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">this.base.getAttribute is not a function</div>
+                 <pre class="stack-trace">TypeError: this.base.getAttribute is not a function
+    at HotelSearchAction.selectCity (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelSearchAction.js:35:46)
+    at async HotelSearchAction.searchHotelsForCity (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelSearchAction.js:262:5)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\hotels2\hotelSearchSteps.js:25:30)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Search_hotels_in_multiple_cities_chromium_1.png', 'Search hotels in multiple cities')">
+                     <img src="../screenshots/Search_hotels_in_multiple_cities_chromium_1.png" alt="Failure screenshot for Search hotels in multiple cities" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-31" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="search pune hotels with valid dates and two adults redbus hotel search (@tc_003 @positive) bdd/features/hotels2/hotelsearch.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Search Pune hotels with valid dates and two adults</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: hotels2</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 9.33s</span>
+            </div>
+          </div>
+          <div class="test-desc">RedBus Hotel Search (@TC_003 @Positive) &bull; <code>BDD/features/hotels2/hotelSearch.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">this.base.getAttribute is not a function</div>
+                 <pre class="stack-trace">TypeError: this.base.getAttribute is not a function
+    at HotelSearchAction.selectCity (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelSearchAction.js:35:46)
+    at async HotelSearchAction.searchHotelsForCity (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelSearchAction.js:262:5)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\hotels2\hotelSearchSteps.js:32:30)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Search_Pune_hotels_with_valid_dates_and_two_adults_chromium_1.png', 'Search Pune hotels with valid dates and two adults')">
+                     <img src="../screenshots/Search_Pune_hotels_with_valid_dates_and_two_adults_chromium_1.png" alt="Failure screenshot for Search Pune hotels with valid dates and two adults" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-33" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="complete a valid hotel search using bdd redbus hotel search (@tc_005 @bdd @positive) bdd/features/hotels2/hotelsearch.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Complete a valid hotel search using BDD</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: hotels2</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 14.55s</span>
+            </div>
+          </div>
+          <div class="test-desc">RedBus Hotel Search (@TC_005 @BDD @Positive) &bull; <code>BDD/features/hotels2/hotelSearch.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">this.base.getAttribute is not a function</div>
+                 <pre class="stack-trace">TypeError: this.base.getAttribute is not a function
+    at HotelSearchAction.selectCity (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelSearchAction.js:35:46)
+    at async HotelSearchAction.searchHotelsForCity (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\hotels2\HotelSearchAction.js:262:5)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\hotels2\hotelSearchSteps.js:32:30)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Complete_a_valid_hotel_search_using_BDD_chromium_1.png', 'Complete a valid hotel search using BDD')">
+                     <img src="../screenshots/Complete_a_valid_hotel_search_using_BDD_chromium_1.png" alt="Failure screenshot for Complete a valid hotel search using BDD" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-34" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="search hotel cities loaded from excel redbus hotel search (@tc_006 @bdd @excel @data-driven @parameterized) bdd/features/hotels2/hotelsearch.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Search hotel cities loaded from Excel</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: hotels2</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 5.13s</span>
+            </div>
+          </div>
+          <div class="test-desc">RedBus Hotel Search (@TC_006 @BDD @excel @data-driven @Parameterized) &bull; <code>BDD/features/hotels2/hotelSearch.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">Sheet &quot;undefined&quot; not found in Excel file: C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\test-data\hotels2\RedBus_TestData.xlsx</div>
+                 <pre class="stack-trace">Error: Sheet &quot;undefined&quot; not found in Excel file: C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\test-data\hotels2\RedBus_TestData.xlsx
+    at readExcelCell (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\hotels2\excelDataSteps.js:15:11)
+    at readCellFromDataTable (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\hotels2\excelDataSteps.js:32:10)
+    at World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\hotels2\excelDataSteps.js:38:24)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Search_hotel_cities_loaded_from_Excel_chromium_1.png', 'Search hotel cities loaded from Excel')">
+                     <img src="../screenshots/Search_hotel_cities_loaded_from_Excel_chromium_1.png" alt="Failure screenshot for Search hotel cities loaded from Excel" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-58" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="tc_careers_01 search for deputy manager - finance and verify 1 open roles redbus careers open roles search, filters &amp; darwinbox application (@careers @101) bdd/features/railways/careers.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">TC_Careers_01 Search for Deputy Manager - Finance and verify 1 Open roles</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 2m 32.9s</span>
+            </div>
+          </div>
+          <div class="test-desc">redBus Careers Open Roles Search, Filters &amp; Darwinbox Application (@Careers @101) &bull; <code>BDD/features/railways/careers.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">function timed out, ensure the promise resolves within 60000 milliseconds</div>
+                 <pre class="stack-trace">Error: function timed out, ensure the promise resolves within 60000 milliseconds
+    at Timeout.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\@cucumber\cucumber\lib\time.js:31:20)
+    at listOnTimeout (node:internal/timers:685:17)
+    at process.processTimers (node:internal/timers:618:7)</pre>
+               </details>
+          
+        </article>
+        <article id="tc-62" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="tc_careers_05 data-driven validation of 4 filter combinations from json redbus careers open roles search, filters &amp; darwinbox application (@careers @datadriven @105) bdd/features/railways/careers.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">TC_Careers_05 Data-driven validation of 4 filter combinations from JSON</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 31.31s</span>
+            </div>
+          </div>
+          <div class="test-desc">redBus Careers Open Roles Search, Filters &amp; Darwinbox Application (@Careers @DataDriven @105) &bull; <code>BDD/features/railways/careers.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">expect(locator).toHaveText(expected) failed
+
+Locator:  locator(&#39;//p[contains(@class,\&#39;totalcount\&#39;)] | //*[contains(normalize-space(.),\&#39;Open roles\&#39;) and not(*)]&#39;).first()
+Expected: &quot;11 Open roles&quot;
+Received: &quot;12 Open roles&quot;
+Timeout:  15000ms
+
+Call log:
+  - Expect &quot;toHaveText&quot; locator(&#39;//p[contains(@class,\&#39;totalcount\&#39;)] | //*[contains(normalize-space(.),\&#39;Open roles\&#39;) and not(*)]&#39;).first() with timeout 15000ms
+  - waiting for locator(&#39;//p[contains(@class,\&#39;totalcount\&#39;)] | //*[contains(normalize-space(.),\&#39;Open roles\&#39;) and not(*)]&#39;).first()
+    33 × locator resolved to &lt;p class=&quot;totalcount&quot;&gt;12 Open roles&lt;/p&gt;
+       - unexpected value &quot;12 Open roles&quot;</div>
+                 <pre class="stack-trace">Error: expect(locator).toHaveText(expected) failed
+
+Locator:  locator(&#39;//p[contains(@class,\&#39;totalcount\&#39;)] | //*[contains(normalize-space(.),\&#39;Open roles\&#39;) and not(*)]&#39;).first()
+Expected: &quot;11 Open roles&quot;
+Received: &quot;12 Open roles&quot;
+Timeout:  15000ms
+
+Call log:
+  - Expect &quot;toHaveText&quot; locator(&#39;//p[contains(@class,\&#39;totalcount\&#39;)] | //*[contains(normalize-space(.),\&#39;Open roles\&#39;) and not(*)]&#39;).first() with timeout 15000ms
+  - waiting for locator(&#39;//p[contains(@class,\&#39;totalcount\&#39;)] | //*[contains(normalize-space(.),\&#39;Open roles\&#39;) and not(*)]&#39;).first()
+    33 × locator resolved to &lt;p class=&quot;totalcount&quot;&gt;12 Open roles&lt;/p&gt;
+       - unexpected value &quot;12 Open roles&quot;
+
+    at captureRawStack (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright-core\lib\coreBundle.js:9650:17)
+    at callMatcherAsStep (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright\lib\matchers\expect.js:13346:57)
+    at Object.toHaveText (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright\lib\matchers\expect.js:13338:23)
+    at CareersActions.verifyOpenRolesCount (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\railways\CareersActions.js:83:51)
+    at World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\railways\careersSteps.js:81:33)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/TC_Careers_05_Data-driven_validation_of_4_filter_combinations_from_JSO_chromium_1.png', 'TC_Careers_05 Data-driven validation of 4 filter combinations from JSON')">
+                     <img src="../screenshots/TC_Careers_05_Data-driven_validation_of_4_filter_combinations_from_JSO_chromium_1.png" alt="Failure screenshot for TC_Careers_05 Data-driven validation of 4 filter combinations from JSON" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-68" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="verify invalid pnr error when ordering biryani order food on irctc ecatering from redbus railways (@orderfood @121) bdd/features/railways/orderfood.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Verify Invalid PNR error when ordering Biryani</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 41.75s</span>
+            </div>
+          </div>
+          <div class="test-desc">Order Food on IRCTC eCatering from redBus Railways (@OrderFood @121) &bull; <code>BDD/features/railways/orderFood.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">expect(locator).toBeVisible() failed
+
+Locator: locator(&#39;//*[contains(normalize-space(),\&#39;Invalid PNR. Please enter a valid PNR\&#39;)]&#39;).first()
+Expected: visible
+Timeout: 15000ms
+Error: element(s) not found
+
+Call log:
+  - Expect &quot;toBeVisible&quot; locator(&#39;//*[contains(normalize-space(),\&#39;Invalid PNR. Please enter a valid PNR\&#39;)]&#39;).first() with timeout 15000ms
+  - waiting for locator(&#39;//*[contains(normalize-space(),\&#39;Invalid PNR. Please enter a valid PNR\&#39;)]&#39;).first()</div>
+                 <pre class="stack-trace">Error: expect(locator).toBeVisible() failed
+
+Locator: locator(&#39;//*[contains(normalize-space(),\&#39;Invalid PNR. Please enter a valid PNR\&#39;)]&#39;).first()
+Expected: visible
+Timeout: 15000ms
+Error: element(s) not found
+
+Call log:
+  - Expect &quot;toBeVisible&quot; locator(&#39;//*[contains(normalize-space(),\&#39;Invalid PNR. Please enter a valid PNR\&#39;)]&#39;).first() with timeout 15000ms
+  - waiting for locator(&#39;//*[contains(normalize-space(),\&#39;Invalid PNR. Please enter a valid PNR\&#39;)]&#39;).first()
+
+    at captureRawStack (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright-core\lib\coreBundle.js:9650:17)
+    at callMatcherAsStep (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright\lib\matchers\expect.js:13346:57)
+    at Object.toBeVisible (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright\lib\matchers\expect.js:13338:23)
+    at OrderFoodActions.verifyInvalidPnrErrorVisible (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\railways\OrderFoodActions.js:86:38)
+    at World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\railways\orderFoodSteps.js:26:31)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Verify_Invalid_PNR_error_when_ordering_Biryani_chromium_1.png', 'Verify Invalid PNR error when ordering Biryani')">
+                     <img src="../screenshots/Verify_Invalid_PNR_error_when_ordering_Biryani_chromium_1.png" alt="Failure screenshot for Verify Invalid PNR error when ordering Biryani" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-71" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="verify pnr prompt when ordering via important stations (nagpur) order food on irctc ecatering from redbus railways (@orderfood @124) bdd/features/railways/orderfood.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Verify PNR prompt when ordering via Important Stations (Nagpur)</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 1m 18.0s</span>
+            </div>
+          </div>
+          <div class="test-desc">Order Food on IRCTC eCatering from redBus Railways (@OrderFood @124) &bull; <code>BDD/features/railways/orderFood.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">expect(locator).toBeVisible() failed
+
+Locator: locator(&#39;xpath=(//button[contains(normalize-space(),\&#39;ADD\&#39;)])[1]&#39;).first()
+Expected: visible
+Timeout: 30000ms
+Error: element(s) not found
+
+Call log:
+  - Expect &quot;toBeVisible&quot; locator(&#39;xpath=(//button[contains(normalize-space(),\&#39;ADD\&#39;)])[1]&#39;).first() with timeout 30000ms
+  - waiting for locator(&#39;xpath=(//button[contains(normalize-space(),\&#39;ADD\&#39;)])[1]&#39;).first()</div>
+                 <pre class="stack-trace">Error: expect(locator).toBeVisible() failed
+
+Locator: locator(&#39;xpath=(//button[contains(normalize-space(),\&#39;ADD\&#39;)])[1]&#39;).first()
+Expected: visible
+Timeout: 30000ms
+Error: element(s) not found
+
+Call log:
+  - Expect &quot;toBeVisible&quot; locator(&#39;xpath=(//button[contains(normalize-space(),\&#39;ADD\&#39;)])[1]&#39;).first() with timeout 30000ms
+  - waiting for locator(&#39;xpath=(//button[contains(normalize-space(),\&#39;ADD\&#39;)])[1]&#39;).first()
+
+    at captureRawStack (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright-core\lib\coreBundle.js:9650:17)
+    at callMatcherAsStep (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright\lib\matchers\expect.js:13346:57)
+    at Object.toBeVisible (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright\lib\matchers\expect.js:13338:23)
+    at OrderFoodActions.addFirstItemAndVerifyPnrPrompt (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\railways\OrderFoodActions.js:104:34)
+    at OrderFoodActions.orderViaNagpurStationAndVerifyPnrPrompt (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\railways\OrderFoodActions.js:153:16)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\railways\orderFoodSteps.js:59:5)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Verify_PNR_prompt_when_ordering_via_Important_Stations_Nagpur_chromium_1.png', 'Verify PNR prompt when ordering via Important Stations (Nagpur)')">
+                     <img src="../screenshots/Verify_PNR_prompt_when_ordering_via_Important_Stations_Nagpur_chromium_1.png" alt="Failure screenshot for Verify PNR prompt when ordering via Important Stations (Nagpur)" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-81" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="tc03 - verify train availability for patna junction from railway stations railway information, premium tatkal, railway stations &amp; tatkal booking on redrail (@positive @railwayinfo @143) bdd/features/railways/railway_information.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">TC03 - Verify train availability for Patna Junction from Railway Stations</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 25.48s</span>
+            </div>
+          </div>
+          <div class="test-desc">Railway Information, Premium Tatkal, Railway Stations &amp; Tatkal Booking on redRail (@Positive @RailwayInfo @143) &bull; <code>BDD/features/railways/railway_information.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for locator(&#39;//div[contains(@class,\&#39;calwid\&#39;) or contains(@class,\&#39;calendar\&#39;) or contains(@class,\&#39;date\&#39;) or @role=\&#39;dialog\&#39;]//*[normalize-space(.)=\&#39;16\&#39; and not(contains(@class,\&#39;disabled\&#39;)) and not(contains(@class,\&#39;past-day\&#39;))]&#39;).visible().first() to be visible</div>
+                 <pre class="stack-trace">locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for locator(&#39;//div[contains(@class,\&#39;calwid\&#39;) or contains(@class,\&#39;calendar\&#39;) or contains(@class,\&#39;date\&#39;) or @role=\&#39;dialog\&#39;]//*[normalize-space(.)=\&#39;16\&#39; and not(contains(@class,\&#39;disabled\&#39;)) and not(contains(@class,\&#39;past-day\&#39;))]&#39;).visible().first() to be visible
+
+    at RailwayInfoActions.showAvailabilityAndSelectDate (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\railways\RailwayInfoActions.js:179:20)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\railways\railwayInfoSteps.js:83:5)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/TC03_-_Verify_train_availability_for_Patna_Junction_from_Railway_Stati_chromium_1.png', 'TC03 - Verify train availability for Patna Junction from Railway Stations')">
+                     <img src="../screenshots/TC03_-_Verify_train_availability_for_Patna_Junction_from_Railway_Stati_chromium_1.png" alt="Failure screenshot for TC03 - Verify train availability for Patna Junction from Railway Stations" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-82" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="tc04 - verify train availability for howrah junction from railway stations railway information, premium tatkal, railway stations &amp; tatkal booking on redrail (@positive @railwayinfo @144) bdd/features/railways/railway_information.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">TC04 - Verify train availability for Howrah Junction from Railway Stations</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 25.06s</span>
+            </div>
+          </div>
+          <div class="test-desc">Railway Information, Premium Tatkal, Railway Stations &amp; Tatkal Booking on redRail (@Positive @RailwayInfo @144) &bull; <code>BDD/features/railways/railway_information.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for locator(&#39;//div[contains(@class,\&#39;calwid\&#39;) or contains(@class,\&#39;calendar\&#39;) or contains(@class,\&#39;date\&#39;) or @role=\&#39;dialog\&#39;]//*[normalize-space(.)=\&#39;17\&#39; and not(contains(@class,\&#39;disabled\&#39;)) and not(contains(@class,\&#39;past-day\&#39;))]&#39;).visible().first() to be visible</div>
+                 <pre class="stack-trace">locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for locator(&#39;//div[contains(@class,\&#39;calwid\&#39;) or contains(@class,\&#39;calendar\&#39;) or contains(@class,\&#39;date\&#39;) or @role=\&#39;dialog\&#39;]//*[normalize-space(.)=\&#39;17\&#39; and not(contains(@class,\&#39;disabled\&#39;)) and not(contains(@class,\&#39;past-day\&#39;))]&#39;).visible().first() to be visible
+
+    at RailwayInfoActions.showAvailabilityAndSelectDate (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\railways\RailwayInfoActions.js:179:20)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\railways\railwayInfoSteps.js:83:5)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/TC04_-_Verify_train_availability_for_Howrah_Junction_from_Railway_Stat_chromium_1.png', 'TC04 - Verify train availability for Howrah Junction from Railway Stations')">
+                     <img src="../screenshots/TC04_-_Verify_train_availability_for_Howrah_Junction_from_Railway_Stat_chromium_1.png" alt="Failure screenshot for TC04 - Verify train availability for Howrah Junction from Railway Stations" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-87" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="data table execution of tc_10 beyond 60 days booking limit train booking - data table execution (@datatable @ts_train_001) bdd/features/trains/trainsearch_datatable.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Data Table execution of TC_10 beyond 60 days booking limit</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: trains</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 3m 3.4s</span>
+            </div>
+          </div>
+          <div class="test-desc">Train Booking - Data Table Execution (@datatable @TS_TRAIN_001) &bull; <code>BDD/features/trains/trainSearch_datatable.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">function timed out, ensure the promise resolves within 180000 milliseconds</div>
+                 <pre class="stack-trace">Error: function timed out, ensure the promise resolves within 180000 milliseconds
+    at Timeout.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\@cucumber\cucumber\lib\time.js:31:20)
+    at listOnTimeout (node:internal/timers:685:17)
+    at process.processTimers (node:internal/timers:618:7)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Data_Table_execution_of_TC_10_beyond_60_days_booking_limit_chromium_1.png', 'Data Table execution of TC_10 beyond 60 days booking limit')">
+                     <img src="../screenshots/Data_Table_execution_of_TC_10_beyond_60_days_booking_limit_chromium_1.png" alt="Failure screenshot for Data Table execution of TC_10 beyond 60 days booking limit" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+    </section>
+  </main>
+
+  <div id="imgModal" class="modal" onclick="closeModal()">
+    <div class="modal-inner" onclick="event.stopPropagation()">
+      <img id="modalImg" src="" alt="Screenshot preview" />
+      <div id="modalCaption" class="modal-caption"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentStatus = 'all';
+    function setStatusFilter(status, btn) {
+      currentStatus = status;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      applyFilters();
+    }
+    function applyFilters() {
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      document.querySelectorAll('.test-card, .nav-item').forEach(el => {
+        const matchStatus = currentStatus === 'all' || el.dataset.status === currentStatus;
+        const matchQuery = !q || (el.dataset.search || '').includes(q);
+        el.style.display = (matchStatus && matchQuery) ? '' : 'none';
+      });
+    }
+    function openModal(src, title) {
+      document.getElementById('modalImg').src = src;
+      document.getElementById('modalCaption').textContent = title;
+      document.getElementById('imgModal').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('imgModal').classList.remove('open');
+    }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+  </script>
+</body>
+</html>

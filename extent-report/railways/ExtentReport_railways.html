@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team_6_RedBus - Extent Report</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --pass: #10b981;
+      --fail: #ef4444;
+      --skip: #f59e0b;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 300px;
+      background: #0b1120;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .brand {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 { margin: 0; font-size: 18px; color: var(--accent); }
+    .brand p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+    .sidebar-search { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    .sidebar-search input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .nav-list { overflow-y: auto; padding: 8px; flex: 1; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    .nav-item:hover { background: var(--surface); }
+    .nav-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-badge { font-size: 10px; color: var(--muted); background: var(--surface-2); padding: 2px 6px; border-radius: 999px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dot-passed { background: var(--pass); }
+    .dot-failed { background: var(--fail); }
+    .dot-skipped { background: var(--skip); }
+
+    .main { flex: 1; padding: 24px 32px; max-width: 1280px; }
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .header-bar h2 { margin: 0; font-size: 24px; }
+    .header-sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 28px; font-weight: 700; margin-top: 6px; }
+    .kpi-pass { color: var(--pass); }
+    .kpi-fail { color: var(--fail); }
+    .kpi-skip { color: var(--skip); }
+    .kpi-accent { color: var(--accent); }
+
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .panel h3 { margin: 0 0 14px; font-size: 15px; color: var(--muted); }
+    .donut-wrap { display: flex; align-items: center; gap: 18px; }
+    .donut {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: conic-gradient(#10b981 0deg 276.92307692307696deg, #ef4444 276.92307692307696deg 360.00000000000006deg, #f59e0b 360.00000000000006deg 360deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .donut::after {
+      content: "76.9%";
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .legend { font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; }
+    .browser-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .browser-name { font-weight: 600; text-transform: capitalize; }
+    .browser-counts { display: flex; gap: 12px; }
+    .c-pass { color: var(--pass); }
+    .c-fail { color: var(--fail); }
+    .c-skip { color: var(--skip); }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+    .filter-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .filter-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); font-weight: 600; }
+
+    .test-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .test-card.status-passed { border-left-color: var(--pass); }
+    .test-card.status-failed { border-left-color: var(--fail); }
+    .test-card.status-skipped { border-left-color: var(--skip); }
+
+    .test-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+    .test-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .test-title { margin: 0; font-size: 16px; }
+    .test-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+    .meta-chip { background: var(--surface-2); color: var(--muted); padding: 4px 10px; border-radius: 6px; font-size: 12px; }
+    .status-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+    .pill-passed { background: rgba(16, 185, 129, 0.16); color: var(--pass); }
+    .pill-failed { background: rgba(239, 68, 68, 0.16); color: var(--fail); }
+    .pill-skipped { background: rgba(245, 158, 11, 0.16); color: var(--skip); }
+    .test-desc { margin-top: 8px; font-size: 13px; color: var(--muted); }
+    .test-desc code { color: #cbd5e1; }
+
+    .error-details { margin-top: 12px; background: #0b1120; border: 1px solid #7f1d1d; border-radius: 8px; padding: 10px 12px; }
+    .error-details summary { cursor: pointer; font-weight: 600; color: #fca5a5; font-size: 13px; }
+    .error-message { margin-top: 10px; color: #fecaca; font-size: 13px; white-space: pre-wrap; }
+    .stack-trace { margin: 10px 0 0; padding: 10px; background: #020617; border-radius: 6px; color: #cbd5e1; font-size: 12px; overflow-x: auto; }
+
+    .screenshots-block { margin-top: 12px; }
+    .section-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; }
+    .screenshot-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+    .screenshot-card {
+      width: 220px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .screenshot-card img { width: 100%; height: 125px; object-fit: cover; display: block; }
+    .screenshot-card span { display: block; padding: 6px 8px; font-size: 11px; color: var(--accent); text-align: center; }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.88);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 24px;
+    }
+    .modal.open { display: flex; }
+    .modal-inner { max-width: 92vw; max-height: 92vh; text-align: center; }
+    .modal-inner img { max-width: 100%; max-height: 82vh; border-radius: 8px; border: 1px solid var(--border); }
+    .modal-caption { margin-top: 10px; font-size: 14px; color: var(--text); }
+
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .analytics-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>Team_6_RedBus</h1>
+      <p>RedBus Cucumber BDD Suite (chromium) - railways</p>
+    </div>
+    <div class="sidebar-search">
+      <input id="searchInput" type="text" placeholder="Search test cases..." oninput="applyFilters()" />
+    </div>
+    <nav class="nav-list">
+      
+        <a href="#tc-58" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="tc_careers_01 search for deputy manager - finance and verify 1 open roles redbus careers open roles search, filters &amp; darwinbox application (@careers @101) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">TC_Careers_01 Search for Deputy Manager - Finance and verify 1 Open roles</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-59" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="tc_careers_02 filter by department performance marketing - management and location bangalore redbus careers open roles search, filters &amp; darwinbox application (@careers @102) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">TC_Careers_02 Filter by department Performance Marketing - Management and location Bangalore</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-60" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="tc_careers_03 filter by experience 4, apply on first role, and verify darwinbox login redirect redbus careers open roles search, filters &amp; darwinbox application (@careers @103) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">TC_Careers_03 Filter by experience 4, apply on first role, and verify Darwinbox login redirect</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-61" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="tc_careers_04 data-driven validation of 5 job search keywords from json redbus careers open roles search, filters &amp; darwinbox application (@careers @datadriven @104) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">TC_Careers_04 Data-driven validation of 5 job search keywords from JSON</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-62" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="tc_careers_05 data-driven validation of 4 filter combinations from json redbus careers open roles search, filters &amp; darwinbox application (@careers @datadriven @105) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">TC_Careers_05 Data-driven validation of 4 filter combinations from JSON</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-63" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="watch the aadhaar linking guide video for 2 seconds and pause it irctc aadhaar linking guide and outbound booking (@positive @irctcaadhaar @111) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Watch the Aadhaar linking guide video for 2 seconds and pause it</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-64" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="validate irctc ticket search across multiple excel files, sheets, and cell references irctc aadhaar linking guide and outbound booking (@datadriven @irctcaadhaar @112) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Validate IRCTC ticket search across multiple Excel files, sheets, and cell references</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-65" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="tc_02_6 validate irctc search error when destination is left blank irctc aadhaar linking guide and outbound booking (@irctcaadhaar @negative @blankdestination @113) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">TC_02_6 Validate IRCTC search error when destination is left blank</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-66" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="tc_02_7 validate irctc search error when source and destination are identical irctc aadhaar linking guide and outbound booking (@irctcaadhaar @negative @samesourcedestination @114) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">TC_02_7 Validate IRCTC search error when source and destination are identical</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-67" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="tc_02_8 validate irctc search error when both source and destination are blank irctc aadhaar linking guide and outbound booking (@irctcaadhaar @negative @allblank @115) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">TC_02_8 Validate IRCTC search error when both source and destination are blank</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-68" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="verify invalid pnr error when ordering biryani order food on irctc ecatering from redbus railways (@orderfood @121) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Verify Invalid PNR error when ordering Biryani</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-69" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify pnr prompt when adding pizza from bhopal restaurant order food on irctc ecatering from redbus railways (@orderfood @122) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify PNR prompt when adding Pizza from Bhopal restaurant</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-70" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify group booking validation errors using csv data order food on irctc ecatering from redbus railways (@orderfood @123) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify Group Booking validation errors using CSV data</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-71" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="verify pnr prompt when ordering via important stations (nagpur) order food on irctc ecatering from redbus railways (@orderfood @124) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">Verify PNR prompt when ordering via Important Stations (Nagpur)</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-72" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify register as a restaurant owner navigation url order food on irctc ecatering from redbus railways (@orderfood @125) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify Register as a Restaurant Owner navigation URL</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-73" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="verify default rail madad home page header and train tab rail madad guest utilities on redrail (@positive @railmadad @131) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Verify default Rail Madad home page header and Train tab</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-74" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="switch to the station tab and verify dynamic file upload control rail madad guest utilities on redrail (@positive @railmadad @132) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Switch to the Station tab and verify dynamic file upload control</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-75" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="submit reference number on track your concern and verify validate otp modal rail madad guest utilities on redrail (@positive @railmadad @133) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Submit reference number on Track Your Concern and verify VALIDATE OTP modal</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-76" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="toggle portal language between hindi and english rail madad guest utilities on redrail (@positive @railmadad @134) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Toggle portal language between Hindi and English</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-77" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="select a suggestion category and reset the suggestions form rail madad guest utilities on redrail (@positive @railmadad @135) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Select a suggestion category and reset the Suggestions form</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-78" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="submit an empty reference number on track your concern rail madad guest utilities on redrail (@negative @railmadad @136) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">Submit an empty reference number on Track Your Concern</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-79" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="tc01 - premium tatkal search with identical source and destination navigates to no trains found railway information, premium tatkal, railway stations &amp; tatkal booking on redrail (@negative @railwayinfo @141) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">TC01 - Premium Tatkal search with identical source and destination navigates to No Trains found</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-80" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="tc02 - premium tatkal search without selecting the checkbox navigates to results page railway information, premium tatkal, railway stations &amp; tatkal booking on redrail (@negative @railwayinfo @142) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">TC02 - Premium Tatkal search without selecting the checkbox navigates to results page</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-81" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="tc03 - verify train availability for patna junction from railway stations railway information, premium tatkal, railway stations &amp; tatkal booking on redrail (@positive @railwayinfo @143) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">TC03 - Verify train availability for Patna Junction from Railway Stations</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-82" class="nav-item status-failed" data-status="failed" data-browser="chromium" data-search="tc04 - verify train availability for howrah junction from railway stations railway information, premium tatkal, railway stations &amp; tatkal booking on redrail (@positive @railwayinfo @144) chromium">
+          <span class="dot dot-failed"></span>
+          <span class="nav-title">TC04 - Verify train availability for Howrah Junction from Railway Stations</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+        <a href="#tc-83" class="nav-item status-passed" data-status="passed" data-browser="chromium" data-search="tc05 - data-driven tatkal ticket booking search across 3 routes from json railway information, premium tatkal, railway stations &amp; tatkal booking on redrail (@datadriven @railwayinfo @145) chromium">
+          <span class="dot dot-passed"></span>
+          <span class="nav-title">TC05 - Data-driven Tatkal Ticket Booking search across 3 routes from JSON</span>
+          <span class="nav-badge">chromium</span>
+        </a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="header-bar">
+      <div>
+        <h2>RedBus Cucumber BDD Suite (chromium) - railways</h2>
+        <div class="header-sub">Executed on 2026-12-18 17:09:18 &bull; Total Duration: 12m 13.6s &bull; Browsers: chromium</div>
+      </div>
+    </div>
+
+    <section class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Total Tests</div><div class="kpi-value">26</div></div>
+      <div class="kpi-card"><div class="kpi-label">Passed</div><div class="kpi-value kpi-pass">20</div></div>
+      <div class="kpi-card"><div class="kpi-label">Failed</div><div class="kpi-value kpi-fail">6</div></div>
+      <div class="kpi-card"><div class="kpi-label">Skipped</div><div class="kpi-value kpi-skip">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Pass Rate</div><div class="kpi-value kpi-accent">76.9%</div></div>
+      <div class="kpi-card"><div class="kpi-label">Duration</div><div class="kpi-value">12m 13.6s</div></div>
+    </section>
+
+    <section class="analytics-grid">
+      <div class="panel">
+        <h3>Execution Distribution</h3>
+        <div class="donut-wrap">
+          <div class="donut"></div>
+          <div class="legend">
+            <div class="legend-item"><span class="dot dot-passed"></span> Passed (20)</div>
+            <div class="legend-item"><span class="dot dot-failed"></span> Failed (6)</div>
+            <div class="legend-item"><span class="dot dot-skipped"></span> Skipped (0)</div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Browser Breakdown</h3>
+        
+        <div class="browser-row">
+          <div class="browser-name">chromium</div>
+          <div class="browser-counts">
+            <span class="c-total">Total: 26</span>
+            <span class="c-pass">Pass: 20</span>
+            <span class="c-fail">Fail: 6</span>
+            <span class="c-skip">Skip: 0</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="setStatusFilter('all', this)">All (26)</button>
+      <button class="filter-btn" onclick="setStatusFilter('passed', this)">Passed (20)</button>
+      <button class="filter-btn" onclick="setStatusFilter('failed', this)">Failed (6)</button>
+      <button class="filter-btn" onclick="setStatusFilter('skipped', this)">Skipped (0)</button>
+    </div>
+
+    <section id="testsContainer">
+      
+        <article id="tc-58" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="tc_careers_01 search for deputy manager - finance and verify 1 open roles redbus careers open roles search, filters &amp; darwinbox application (@careers @101) bdd/features/railways/careers.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">TC_Careers_01 Search for Deputy Manager - Finance and verify 1 Open roles</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 2m 32.9s</span>
+            </div>
+          </div>
+          <div class="test-desc">redBus Careers Open Roles Search, Filters &amp; Darwinbox Application (@Careers @101) &bull; <code>BDD/features/railways/careers.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">function timed out, ensure the promise resolves within 60000 milliseconds</div>
+                 <pre class="stack-trace">Error: function timed out, ensure the promise resolves within 60000 milliseconds
+    at Timeout.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\@cucumber\cucumber\lib\time.js:31:20)
+    at listOnTimeout (node:internal/timers:685:17)
+    at process.processTimers (node:internal/timers:618:7)</pre>
+               </details>
+          
+        </article>
+        <article id="tc-59" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="tc_careers_02 filter by department performance marketing - management and location bangalore redbus careers open roles search, filters &amp; darwinbox application (@careers @102) bdd/features/railways/careers.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">TC_Careers_02 Filter by department Performance Marketing - Management and location Bangalore</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 21.96s</span>
+            </div>
+          </div>
+          <div class="test-desc">redBus Careers Open Roles Search, Filters &amp; Darwinbox Application (@Careers @102) &bull; <code>BDD/features/railways/careers.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-60" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="tc_careers_03 filter by experience 4, apply on first role, and verify darwinbox login redirect redbus careers open roles search, filters &amp; darwinbox application (@careers @103) bdd/features/railways/careers.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">TC_Careers_03 Filter by experience 4, apply on first role, and verify Darwinbox login redirect</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 21.95s</span>
+            </div>
+          </div>
+          <div class="test-desc">redBus Careers Open Roles Search, Filters &amp; Darwinbox Application (@Careers @103) &bull; <code>BDD/features/railways/careers.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-61" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="tc_careers_04 data-driven validation of 5 job search keywords from json redbus careers open roles search, filters &amp; darwinbox application (@careers @datadriven @104) bdd/features/railways/careers.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">TC_Careers_04 Data-driven validation of 5 job search keywords from JSON</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 55.00s</span>
+            </div>
+          </div>
+          <div class="test-desc">redBus Careers Open Roles Search, Filters &amp; Darwinbox Application (@Careers @DataDriven @104) &bull; <code>BDD/features/railways/careers.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-62" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="tc_careers_05 data-driven validation of 4 filter combinations from json redbus careers open roles search, filters &amp; darwinbox application (@careers @datadriven @105) bdd/features/railways/careers.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">TC_Careers_05 Data-driven validation of 4 filter combinations from JSON</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 31.31s</span>
+            </div>
+          </div>
+          <div class="test-desc">redBus Careers Open Roles Search, Filters &amp; Darwinbox Application (@Careers @DataDriven @105) &bull; <code>BDD/features/railways/careers.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">expect(locator).toHaveText(expected) failed
+
+Locator:  locator(&#39;//p[contains(@class,\&#39;totalcount\&#39;)] | //*[contains(normalize-space(.),\&#39;Open roles\&#39;) and not(*)]&#39;).first()
+Expected: &quot;11 Open roles&quot;
+Received: &quot;12 Open roles&quot;
+Timeout:  15000ms
+
+Call log:
+  - Expect &quot;toHaveText&quot; locator(&#39;//p[contains(@class,\&#39;totalcount\&#39;)] | //*[contains(normalize-space(.),\&#39;Open roles\&#39;) and not(*)]&#39;).first() with timeout 15000ms
+  - waiting for locator(&#39;//p[contains(@class,\&#39;totalcount\&#39;)] | //*[contains(normalize-space(.),\&#39;Open roles\&#39;) and not(*)]&#39;).first()
+    33 × locator resolved to &lt;p class=&quot;totalcount&quot;&gt;12 Open roles&lt;/p&gt;
+       - unexpected value &quot;12 Open roles&quot;</div>
+                 <pre class="stack-trace">Error: expect(locator).toHaveText(expected) failed
+
+Locator:  locator(&#39;//p[contains(@class,\&#39;totalcount\&#39;)] | //*[contains(normalize-space(.),\&#39;Open roles\&#39;) and not(*)]&#39;).first()
+Expected: &quot;11 Open roles&quot;
+Received: &quot;12 Open roles&quot;
+Timeout:  15000ms
+
+Call log:
+  - Expect &quot;toHaveText&quot; locator(&#39;//p[contains(@class,\&#39;totalcount\&#39;)] | //*[contains(normalize-space(.),\&#39;Open roles\&#39;) and not(*)]&#39;).first() with timeout 15000ms
+  - waiting for locator(&#39;//p[contains(@class,\&#39;totalcount\&#39;)] | //*[contains(normalize-space(.),\&#39;Open roles\&#39;) and not(*)]&#39;).first()
+    33 × locator resolved to &lt;p class=&quot;totalcount&quot;&gt;12 Open roles&lt;/p&gt;
+       - unexpected value &quot;12 Open roles&quot;
+
+    at captureRawStack (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright-core\lib\coreBundle.js:9650:17)
+    at callMatcherAsStep (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright\lib\matchers\expect.js:13346:57)
+    at Object.toHaveText (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright\lib\matchers\expect.js:13338:23)
+    at CareersActions.verifyOpenRolesCount (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\railways\CareersActions.js:83:51)
+    at World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\railways\careersSteps.js:81:33)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/TC_Careers_05_Data-driven_validation_of_4_filter_combinations_from_JSO_chromium_1.png', 'TC_Careers_05 Data-driven validation of 4 filter combinations from JSON')">
+                     <img src="../screenshots/TC_Careers_05_Data-driven_validation_of_4_filter_combinations_from_JSO_chromium_1.png" alt="Failure screenshot for TC_Careers_05 Data-driven validation of 4 filter combinations from JSON" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-63" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="watch the aadhaar linking guide video for 2 seconds and pause it irctc aadhaar linking guide and outbound booking (@positive @irctcaadhaar @111) bdd/features/railways/irctcaadhaarlink.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Watch the Aadhaar linking guide video for 2 seconds and pause it</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 12.86s</span>
+            </div>
+          </div>
+          <div class="test-desc">IRCTC Aadhaar Linking Guide and Outbound Booking (@Positive @IrctcAadhaar @111) &bull; <code>BDD/features/railways/irctcAadhaarLink.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-64" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="validate irctc ticket search across multiple excel files, sheets, and cell references irctc aadhaar linking guide and outbound booking (@datadriven @irctcaadhaar @112) bdd/features/railways/irctcaadhaarlink.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Validate IRCTC ticket search across multiple Excel files, sheets, and cell references</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 42.93s</span>
+            </div>
+          </div>
+          <div class="test-desc">IRCTC Aadhaar Linking Guide and Outbound Booking (@DataDriven @IrctcAadhaar @112) &bull; <code>BDD/features/railways/irctcAadhaarLink.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-65" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="tc_02_6 validate irctc search error when destination is left blank irctc aadhaar linking guide and outbound booking (@irctcaadhaar @negative @blankdestination @113) bdd/features/railways/irctcaadhaarlink.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">TC_02_6 Validate IRCTC search error when destination is left blank</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 13.49s</span>
+            </div>
+          </div>
+          <div class="test-desc">IRCTC Aadhaar Linking Guide and Outbound Booking (@IrctcAadhaar @Negative @BlankDestination @113) &bull; <code>BDD/features/railways/irctcAadhaarLink.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-66" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="tc_02_7 validate irctc search error when source and destination are identical irctc aadhaar linking guide and outbound booking (@irctcaadhaar @negative @samesourcedestination @114) bdd/features/railways/irctcaadhaarlink.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">TC_02_7 Validate IRCTC search error when source and destination are identical</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 13.26s</span>
+            </div>
+          </div>
+          <div class="test-desc">IRCTC Aadhaar Linking Guide and Outbound Booking (@IrctcAadhaar @Negative @SameSourceDestination @114) &bull; <code>BDD/features/railways/irctcAadhaarLink.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-67" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="tc_02_8 validate irctc search error when both source and destination are blank irctc aadhaar linking guide and outbound booking (@irctcaadhaar @negative @allblank @115) bdd/features/railways/irctcaadhaarlink.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">TC_02_8 Validate IRCTC search error when both source and destination are blank</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 12.17s</span>
+            </div>
+          </div>
+          <div class="test-desc">IRCTC Aadhaar Linking Guide and Outbound Booking (@IrctcAadhaar @Negative @AllBlank @115) &bull; <code>BDD/features/railways/irctcAadhaarLink.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-68" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="verify invalid pnr error when ordering biryani order food on irctc ecatering from redbus railways (@orderfood @121) bdd/features/railways/orderfood.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Verify Invalid PNR error when ordering Biryani</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 41.75s</span>
+            </div>
+          </div>
+          <div class="test-desc">Order Food on IRCTC eCatering from redBus Railways (@OrderFood @121) &bull; <code>BDD/features/railways/orderFood.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">expect(locator).toBeVisible() failed
+
+Locator: locator(&#39;//*[contains(normalize-space(),\&#39;Invalid PNR. Please enter a valid PNR\&#39;)]&#39;).first()
+Expected: visible
+Timeout: 15000ms
+Error: element(s) not found
+
+Call log:
+  - Expect &quot;toBeVisible&quot; locator(&#39;//*[contains(normalize-space(),\&#39;Invalid PNR. Please enter a valid PNR\&#39;)]&#39;).first() with timeout 15000ms
+  - waiting for locator(&#39;//*[contains(normalize-space(),\&#39;Invalid PNR. Please enter a valid PNR\&#39;)]&#39;).first()</div>
+                 <pre class="stack-trace">Error: expect(locator).toBeVisible() failed
+
+Locator: locator(&#39;//*[contains(normalize-space(),\&#39;Invalid PNR. Please enter a valid PNR\&#39;)]&#39;).first()
+Expected: visible
+Timeout: 15000ms
+Error: element(s) not found
+
+Call log:
+  - Expect &quot;toBeVisible&quot; locator(&#39;//*[contains(normalize-space(),\&#39;Invalid PNR. Please enter a valid PNR\&#39;)]&#39;).first() with timeout 15000ms
+  - waiting for locator(&#39;//*[contains(normalize-space(),\&#39;Invalid PNR. Please enter a valid PNR\&#39;)]&#39;).first()
+
+    at captureRawStack (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright-core\lib\coreBundle.js:9650:17)
+    at callMatcherAsStep (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright\lib\matchers\expect.js:13346:57)
+    at Object.toBeVisible (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright\lib\matchers\expect.js:13338:23)
+    at OrderFoodActions.verifyInvalidPnrErrorVisible (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\railways\OrderFoodActions.js:86:38)
+    at World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\railways\orderFoodSteps.js:26:31)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Verify_Invalid_PNR_error_when_ordering_Biryani_chromium_1.png', 'Verify Invalid PNR error when ordering Biryani')">
+                     <img src="../screenshots/Verify_Invalid_PNR_error_when_ordering_Biryani_chromium_1.png" alt="Failure screenshot for Verify Invalid PNR error when ordering Biryani" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-69" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify pnr prompt when adding pizza from bhopal restaurant order food on irctc ecatering from redbus railways (@orderfood @122) bdd/features/railways/orderfood.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify PNR prompt when adding Pizza from Bhopal restaurant</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 23.91s</span>
+            </div>
+          </div>
+          <div class="test-desc">Order Food on IRCTC eCatering from redBus Railways (@OrderFood @122) &bull; <code>BDD/features/railways/orderFood.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-70" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify group booking validation errors using csv data order food on irctc ecatering from redbus railways (@orderfood @123) bdd/features/railways/orderfood.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify Group Booking validation errors using CSV data</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 18.45s</span>
+            </div>
+          </div>
+          <div class="test-desc">Order Food on IRCTC eCatering from redBus Railways (@OrderFood @123) &bull; <code>BDD/features/railways/orderFood.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-71" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="verify pnr prompt when ordering via important stations (nagpur) order food on irctc ecatering from redbus railways (@orderfood @124) bdd/features/railways/orderfood.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">Verify PNR prompt when ordering via Important Stations (Nagpur)</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 1m 18.0s</span>
+            </div>
+          </div>
+          <div class="test-desc">Order Food on IRCTC eCatering from redBus Railways (@OrderFood @124) &bull; <code>BDD/features/railways/orderFood.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">expect(locator).toBeVisible() failed
+
+Locator: locator(&#39;xpath=(//button[contains(normalize-space(),\&#39;ADD\&#39;)])[1]&#39;).first()
+Expected: visible
+Timeout: 30000ms
+Error: element(s) not found
+
+Call log:
+  - Expect &quot;toBeVisible&quot; locator(&#39;xpath=(//button[contains(normalize-space(),\&#39;ADD\&#39;)])[1]&#39;).first() with timeout 30000ms
+  - waiting for locator(&#39;xpath=(//button[contains(normalize-space(),\&#39;ADD\&#39;)])[1]&#39;).first()</div>
+                 <pre class="stack-trace">Error: expect(locator).toBeVisible() failed
+
+Locator: locator(&#39;xpath=(//button[contains(normalize-space(),\&#39;ADD\&#39;)])[1]&#39;).first()
+Expected: visible
+Timeout: 30000ms
+Error: element(s) not found
+
+Call log:
+  - Expect &quot;toBeVisible&quot; locator(&#39;xpath=(//button[contains(normalize-space(),\&#39;ADD\&#39;)])[1]&#39;).first() with timeout 30000ms
+  - waiting for locator(&#39;xpath=(//button[contains(normalize-space(),\&#39;ADD\&#39;)])[1]&#39;).first()
+
+    at captureRawStack (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright-core\lib\coreBundle.js:9650:17)
+    at callMatcherAsStep (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright\lib\matchers\expect.js:13346:57)
+    at Object.toBeVisible (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\node_modules\playwright\lib\matchers\expect.js:13338:23)
+    at OrderFoodActions.addFirstItemAndVerifyPnrPrompt (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\railways\OrderFoodActions.js:104:34)
+    at OrderFoodActions.orderViaNagpurStationAndVerifyPnrPrompt (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\railways\OrderFoodActions.js:153:16)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\railways\orderFoodSteps.js:59:5)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/Verify_PNR_prompt_when_ordering_via_Important_Stations_Nagpur_chromium_1.png', 'Verify PNR prompt when ordering via Important Stations (Nagpur)')">
+                     <img src="../screenshots/Verify_PNR_prompt_when_ordering_via_Important_Stations_Nagpur_chromium_1.png" alt="Failure screenshot for Verify PNR prompt when ordering via Important Stations (Nagpur)" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-72" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify register as a restaurant owner navigation url order food on irctc ecatering from redbus railways (@orderfood @125) bdd/features/railways/orderfood.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify Register as a Restaurant Owner navigation URL</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 16.68s</span>
+            </div>
+          </div>
+          <div class="test-desc">Order Food on IRCTC eCatering from redBus Railways (@OrderFood @125) &bull; <code>BDD/features/railways/orderFood.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-73" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="verify default rail madad home page header and train tab rail madad guest utilities on redrail (@positive @railmadad @131) bdd/features/railways/railmadad.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Verify default Rail Madad home page header and Train tab</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 14.42s</span>
+            </div>
+          </div>
+          <div class="test-desc">Rail Madad Guest Utilities on redRail (@Positive @RailMadad @131) &bull; <code>BDD/features/railways/railMadad.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-74" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="switch to the station tab and verify dynamic file upload control rail madad guest utilities on redrail (@positive @railmadad @132) bdd/features/railways/railmadad.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Switch to the Station tab and verify dynamic file upload control</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 6.78s</span>
+            </div>
+          </div>
+          <div class="test-desc">Rail Madad Guest Utilities on redRail (@Positive @RailMadad @132) &bull; <code>BDD/features/railways/railMadad.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-75" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="submit reference number on track your concern and verify validate otp modal rail madad guest utilities on redrail (@positive @railmadad @133) bdd/features/railways/railmadad.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Submit reference number on Track Your Concern and verify VALIDATE OTP modal</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 6.43s</span>
+            </div>
+          </div>
+          <div class="test-desc">Rail Madad Guest Utilities on redRail (@Positive @RailMadad @133) &bull; <code>BDD/features/railways/railMadad.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-76" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="toggle portal language between hindi and english rail madad guest utilities on redrail (@positive @railmadad @134) bdd/features/railways/railmadad.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Toggle portal language between Hindi and English</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 4.13s</span>
+            </div>
+          </div>
+          <div class="test-desc">Rail Madad Guest Utilities on redRail (@Positive @RailMadad @134) &bull; <code>BDD/features/railways/railMadad.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-77" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="select a suggestion category and reset the suggestions form rail madad guest utilities on redrail (@positive @railmadad @135) bdd/features/railways/railmadad.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Select a suggestion category and reset the Suggestions form</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 7.73s</span>
+            </div>
+          </div>
+          <div class="test-desc">Rail Madad Guest Utilities on redRail (@Positive @RailMadad @135) &bull; <code>BDD/features/railways/railMadad.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-78" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="submit an empty reference number on track your concern rail madad guest utilities on redrail (@negative @railmadad @136) bdd/features/railways/railmadad.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">Submit an empty reference number on Track Your Concern</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 6.45s</span>
+            </div>
+          </div>
+          <div class="test-desc">Rail Madad Guest Utilities on redRail (@Negative @RailMadad @136) &bull; <code>BDD/features/railways/railMadad.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-79" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="tc01 - premium tatkal search with identical source and destination navigates to no trains found railway information, premium tatkal, railway stations &amp; tatkal booking on redrail (@negative @railwayinfo @141) bdd/features/railways/railway_information.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">TC01 - Premium Tatkal search with identical source and destination navigates to No Trains found</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 23.77s</span>
+            </div>
+          </div>
+          <div class="test-desc">Railway Information, Premium Tatkal, Railway Stations &amp; Tatkal Booking on redRail (@Negative @RailwayInfo @141) &bull; <code>BDD/features/railways/railway_information.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-80" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="tc02 - premium tatkal search without selecting the checkbox navigates to results page railway information, premium tatkal, railway stations &amp; tatkal booking on redrail (@negative @railwayinfo @142) bdd/features/railways/railway_information.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">TC02 - Premium Tatkal search without selecting the checkbox navigates to results page</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 24.34s</span>
+            </div>
+          </div>
+          <div class="test-desc">Railway Information, Premium Tatkal, Railway Stations &amp; Tatkal Booking on redRail (@Negative @RailwayInfo @142) &bull; <code>BDD/features/railways/railway_information.feature</code></div>
+          
+          
+        </article>
+        <article id="tc-81" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="tc03 - verify train availability for patna junction from railway stations railway information, premium tatkal, railway stations &amp; tatkal booking on redrail (@positive @railwayinfo @143) bdd/features/railways/railway_information.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">TC03 - Verify train availability for Patna Junction from Railway Stations</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 25.48s</span>
+            </div>
+          </div>
+          <div class="test-desc">Railway Information, Premium Tatkal, Railway Stations &amp; Tatkal Booking on redRail (@Positive @RailwayInfo @143) &bull; <code>BDD/features/railways/railway_information.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for locator(&#39;//div[contains(@class,\&#39;calwid\&#39;) or contains(@class,\&#39;calendar\&#39;) or contains(@class,\&#39;date\&#39;) or @role=\&#39;dialog\&#39;]//*[normalize-space(.)=\&#39;16\&#39; and not(contains(@class,\&#39;disabled\&#39;)) and not(contains(@class,\&#39;past-day\&#39;))]&#39;).visible().first() to be visible</div>
+                 <pre class="stack-trace">locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for locator(&#39;//div[contains(@class,\&#39;calwid\&#39;) or contains(@class,\&#39;calendar\&#39;) or contains(@class,\&#39;date\&#39;) or @role=\&#39;dialog\&#39;]//*[normalize-space(.)=\&#39;16\&#39; and not(contains(@class,\&#39;disabled\&#39;)) and not(contains(@class,\&#39;past-day\&#39;))]&#39;).visible().first() to be visible
+
+    at RailwayInfoActions.showAvailabilityAndSelectDate (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\railways\RailwayInfoActions.js:179:20)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\railways\railwayInfoSteps.js:83:5)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/TC03_-_Verify_train_availability_for_Patna_Junction_from_Railway_Stati_chromium_1.png', 'TC03 - Verify train availability for Patna Junction from Railway Stations')">
+                     <img src="../screenshots/TC03_-_Verify_train_availability_for_Patna_Junction_from_Railway_Stati_chromium_1.png" alt="Failure screenshot for TC03 - Verify train availability for Patna Junction from Railway Stations" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-82" class="test-card status-failed" data-status="failed" data-browser="chromium" data-search="tc04 - verify train availability for howrah junction from railway stations railway information, premium tatkal, railway stations &amp; tatkal booking on redrail (@positive @railwayinfo @144) bdd/features/railways/railway_information.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-failed">FAILED</span>
+              <h3 class="test-title">TC04 - Verify train availability for Howrah Junction from Railway Stations</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 25.06s</span>
+            </div>
+          </div>
+          <div class="test-desc">Railway Information, Premium Tatkal, Railway Stations &amp; Tatkal Booking on redRail (@Positive @RailwayInfo @144) &bull; <code>BDD/features/railways/railway_information.feature</code></div>
+          <details class="error-details" open>
+                 <summary>Error &amp; Stack Trace</summary>
+                 <div class="error-message">locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for locator(&#39;//div[contains(@class,\&#39;calwid\&#39;) or contains(@class,\&#39;calendar\&#39;) or contains(@class,\&#39;date\&#39;) or @role=\&#39;dialog\&#39;]//*[normalize-space(.)=\&#39;17\&#39; and not(contains(@class,\&#39;disabled\&#39;)) and not(contains(@class,\&#39;past-day\&#39;))]&#39;).visible().first() to be visible</div>
+                 <pre class="stack-trace">locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for locator(&#39;//div[contains(@class,\&#39;calwid\&#39;) or contains(@class,\&#39;calendar\&#39;) or contains(@class,\&#39;date\&#39;) or @role=\&#39;dialog\&#39;]//*[normalize-space(.)=\&#39;17\&#39; and not(contains(@class,\&#39;disabled\&#39;)) and not(contains(@class,\&#39;past-day\&#39;))]&#39;).visible().first() to be visible
+
+    at RailwayInfoActions.showAvailabilityAndSelectDate (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\tests\PageAction\railways\RailwayInfoActions.js:179:20)
+    at async World.&lt;anonymous&gt; (C:\Users\ANUJ KANDALKAR\OneDrive\Desktop\Anuj\New folder\Team_6_RedBus\BDD\StepDefinitions\railways\railwayInfoSteps.js:83:5)</pre>
+               </details>
+          <div class="screenshots-block">
+               <div class="section-label">Failure Screenshot</div>
+               <div class="screenshot-grid">
+                 
+                   <div class="screenshot-card" onclick="openModal('../screenshots/TC04_-_Verify_train_availability_for_Howrah_Junction_from_Railway_Stat_chromium_1.png', 'TC04 - Verify train availability for Howrah Junction from Railway Stations')">
+                     <img src="../screenshots/TC04_-_Verify_train_availability_for_Howrah_Junction_from_Railway_Stat_chromium_1.png" alt="Failure screenshot for TC04 - Verify train availability for Howrah Junction from Railway Stations" loading="lazy" />
+                     <span>Click to expand</span>
+                   </div>
+               </div>
+             </div>
+        </article>
+        <article id="tc-83" class="test-card status-passed" data-status="passed" data-browser="chromium" data-search="tc05 - data-driven tatkal ticket booking search across 3 routes from json railway information, premium tatkal, railway stations &amp; tatkal booking on redrail (@datadriven @railwayinfo @145) bdd/features/railways/railway_information.feature chromium">
+          <div class="test-header">
+            <div class="test-title-wrap">
+              <span class="status-pill pill-passed">PASSED</span>
+              <h3 class="test-title">TC05 - Data-driven Tatkal Ticket Booking search across 3 routes from JSON</h3>
+              
+            </div>
+            <div class="test-meta">
+              <span class="meta-chip">Module: railways</span>
+              <span class="meta-chip">Browser: chromium</span>
+              <span class="meta-chip">Duration: 32.41s</span>
+            </div>
+          </div>
+          <div class="test-desc">Railway Information, Premium Tatkal, Railway Stations &amp; Tatkal Booking on redRail (@DataDriven @RailwayInfo @145) &bull; <code>BDD/features/railways/railway_information.feature</code></div>
+          
+          
+        </article>
+    </section>
+  </main>
+
+  <div id="imgModal" class="modal" onclick="closeModal()">
+    <div class="modal-inner" onclick="event.stopPropagation()">
+      <img id="modalImg" src="" alt="Screenshot preview" />
+      <div id="modalCaption" class="modal-caption"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentStatus = 'all';
+    function setStatusFilter(status, btn) {
+      currentStatus = status;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      applyFilters();
+    }
+    function applyFilters() {
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      document.querySelectorAll('.test-card, .nav-item').forEach(el => {
+        const matchStatus = currentStatus === 'all' || el.dataset.status === currentStatus;
+        const matchQuery = !q || (el.dataset.search || '').includes(q);
+        el.style.display = (matchStatus && matchQuery) ? '' : 'none';
+      });
+    }
+    function openModal(src, title) {
+      document.getElementById('modalImg').src = src;
+      document.getElementById('modalCaption').textContent = title;
+      document.getElementById('imgModal').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('imgModal').classList.remove('open');
+    }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+  </script>
+</body>
+</html>
